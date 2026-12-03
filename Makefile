@@ -1,4 +1,4 @@
-.PHONY: build clean test lint fmt build-collector
+.PHONY: build clean test lint fmt build-collector generate-examples
 
 test:
 	go test -v ./...
@@ -9,6 +9,9 @@ build-collector:
 clean:
 	@echo "Cleaning build artifacts..."
 	rm -rf dist
+
+generate-examples:
+	go -C example/grafana run ./generate dashboards
 
 lint:
 	go tool golangci-lint run

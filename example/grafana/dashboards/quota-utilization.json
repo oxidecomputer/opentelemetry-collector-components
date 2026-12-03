@@ -1,28 +1,35 @@
 {
-  "annotations": {
-    "list": [
-      {
-        "builtIn": 1,
-        "datasource": {
-          "type": "grafana",
-          "uid": "-- Grafana --"
-        },
-        "enable": true,
-        "hide": true,
-        "iconColor": "rgba(0, 211, 255, 1)",
-        "name": "Annotations & Alerts",
-        "type": "dashboard"
-      }
+  "uid": "quota-utilization",
+  "title": "Quota utilization",
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false,
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "1d"
     ]
   },
-  "editable": true,
   "fiscalYearStartMonth": 0,
-  "graphTooltip": 1,
-  "id": null,
-  "links": [],
+  "schemaVersion": 42,
   "panels": [
     {
+      "type": "row",
       "collapsed": false,
+      "title": "CPU",
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -30,14 +37,111 @@
         "y": 0
       },
       "id": 1,
-      "panels": [],
-      "title": "CPU",
-      "type": "row"
+      "panels": []
     },
     {
+      "type": "table",
+      "id": 2,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(max by (silo_id, silo_name) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(max by (silo_id, silo_name) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(max by (silo_id, silo_name) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) \u003e 0)",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "title": "Silo quota utilization",
+      "transparent": false,
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 14,
+        "x": 0,
+        "y": 1
+      },
+      "repeatDirection": "h",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "silo_id": true
+            },
+            "indexByName": {
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "silo_name": 0
+            },
+            "renameByName": {
+              "Value #A": "Capacity",
+              "Value #B": "Provisioned",
+              "Value #C": "Utilization",
+              "silo_name": "Silo"
+            }
+          }
+        }
+      ],
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "sortBy": [
+          {
+            "displayName": "Utilization",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": true,
+          "reducer": [
+            "sum"
+          ],
+          "fields": [
+            "Capacity",
+            "Provisioned"
+          ],
+          "countRows": false
+        },
+        "cellHeight": "sm"
       },
       "fieldConfig": {
         "defaults": {
@@ -45,7 +149,8 @@
             "align": "auto",
             "cellOptions": {
               "type": "auto"
-            }
+            },
+            "inspect": false
           }
         },
         "overrides": [
@@ -66,15 +171,15 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "blue"
+                  "fixedColor": "blue",
+                  "mode": "fixed"
                 }
               },
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "gauge",
                   "mode": "basic",
+                  "type": "gauge",
                   "valueDisplayMode": "text"
                 }
               }
@@ -107,43 +212,19 @@
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "gauge",
                   "mode": "basic",
+                  "type": "gauge",
                   "valueDisplayMode": "text"
                 }
               }
             ]
           }
         ]
-      },
-      "gridPos": {
-        "h": 10,
-        "w": 14,
-        "x": 0,
-        "y": 1
-      },
-      "id": 2,
-      "options": {
-        "cellHeight": "sm",
-        "footer": {
-          "show": true,
-          "reducer": [
-            "sum"
-          ],
-          "fields": [
-            "Capacity",
-            "Provisioned"
-          ],
-          "countRows": false
-        },
-        "showHeader": true,
-        "sortBy": [
-          {
-            "desc": true,
-            "displayName": "Utilization"
-          }
-        ]
-      },
+      }
+    },
+    {
+      "type": "bargauge",
+      "id": 3,
       "targets": [
         {
           "datasource": {
@@ -151,89 +232,18 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
-          "format": "table",
+          "expr": "sort_desc(topk(10, (max by (silo_name, project_id, project_name) (project_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name!=\"\"}) or label_replace(max by (silo_name, project_id) (project_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=\"\"}), \"project_name\", \"$1\", \"project_id\", \"(.*)\")) \u003e 0))",
           "instant": true,
+          "legendFormat": "{{silo_name}} / {{project_name}}",
+          "range": false,
           "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
-          "format": "table",
-          "instant": true,
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) > 0)",
-          "format": "table",
-          "instant": true,
-          "refId": "C"
         }
       ],
-      "title": "Silo quota utilization",
-      "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true,
-              "silo_id": true
-            },
-            "indexByName": {
-              "silo_name": 0,
-              "Value #A": 1,
-              "Value #B": 2,
-              "Value #C": 3
-            },
-            "renameByName": {
-              "silo_name": "Silo",
-              "Value #A": "Capacity",
-              "Value #B": "Provisioned",
-              "Value #C": "Utilization"
-            }
-          }
-        }
-      ],
-      "type": "table"
-    },
-    {
+      "title": "Top projects by provisioned",
+      "transparent": false,
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "blue"
-          },
-          "mappings": [],
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              }
-            ]
-          },
-          "unit": "suffix: vCPU"
-        },
-        "overrides": []
       },
       "gridPos": {
         "h": 10,
@@ -241,21 +251,54 @@
         "x": 14,
         "y": 1
       },
-      "id": 3,
+      "repeatDirection": "h",
       "options": {
         "displayMode": "basic",
+        "valueMode": "color",
         "namePlacement": "left",
-        "orientation": "horizontal",
+        "showUnfilled": false,
+        "sizing": "",
+        "minVizWidth": 0,
+        "minVizHeight": 0,
+        "legend": {
+          "displayMode": "",
+          "placement": "",
+          "showLegend": false,
+          "calcs": []
+        },
         "reduceOptions": {
+          "values": false,
           "calcs": [
             "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+          ]
         },
-        "showUnfilled": false,
-        "valueMode": "color"
+        "maxVizHeight": 0,
+        "orientation": "horizontal"
       },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: vCPU",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 4,
       "targets": [
         {
           "datasource": {
@@ -263,42 +306,63 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sort_desc(topk(10, (max by (silo_name, project_id, project_name) (project_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name!=\"\"}) or label_replace(max by (silo_name, project_id) (project_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=\"\"}), \"project_name\", \"$1\", \"project_id\", \"(.*)\")) > 0))",
-          "instant": true,
-          "legendFormat": "{{silo_name}} / {{project_name}}",
+          "expr": "(max by (silo_id, silo_name) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) \u003e 0)",
+          "legendFormat": "{{silo_name}}",
           "refId": "A"
         }
       ],
-      "title": "Top projects by provisioned",
-      "type": "bargauge"
-    },
-    {
+      "title": "Silo quota utilization over time",
+      "transparent": false,
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 11
+      },
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
       "fieldConfig": {
         "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
           "color": {
             "mode": "palette-classic-by-name"
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 0,
             "lineWidth": 1,
+            "fillOpacity": 0,
             "showPoints": "never"
-          },
-          "min": 0,
-          "max": 1,
-          "unit": "percentunit"
+          }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byValue",
               "options": {
-                "reducer": "max",
                 "op": "lte",
+                "reducer": "max",
                 "value": 0
               }
             },
@@ -314,49 +378,12 @@
             ]
           }
         ]
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 11
-      },
-      "id": 4,
-      "options": {
-        "legend": {
-          "calcs": [
-            "max",
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "right",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) > 0)",
-          "legendFormat": "{{silo_name}}",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Silo quota utilization over time",
-      "type": "timeseries"
+      }
     },
     {
+      "type": "row",
       "collapsed": false,
+      "title": "Memory",
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -364,120 +391,11 @@
         "y": 19
       },
       "id": 5,
-      "panels": [],
-      "title": "Memory",
-      "type": "row"
+      "panels": []
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            }
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "Capacity|Provisioned"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "bytes"
-              },
-              {
-                "id": "min",
-                "value": 0
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "blue"
-                }
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "gauge",
-                  "mode": "basic",
-                  "valueDisplayMode": "text"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Utilization"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "percentunit"
-              },
-              {
-                "id": "min",
-                "value": 0
-              },
-              {
-                "id": "max",
-                "value": 1
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "continuous-GrYlRd"
-                }
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "gauge",
-                  "mode": "basic",
-                  "valueDisplayMode": "text"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 10,
-        "w": 14,
-        "x": 0,
-        "y": 20
-      },
+      "type": "table",
       "id": 6,
-      "options": {
-        "cellHeight": "sm",
-        "footer": {
-          "show": true,
-          "reducer": [
-            "sum"
-          ],
-          "fields": [
-            "Capacity",
-            "Provisioned"
-          ],
-          "countRows": false
-        },
-        "showHeader": true,
-        "sortBy": [
-          {
-            "desc": true,
-            "displayName": "Utilization"
-          }
-        ]
-      },
       "targets": [
         {
           "datasource": {
@@ -488,6 +406,7 @@
           "expr": "(max by (silo_id, silo_name) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
           "format": "table",
           "instant": true,
+          "range": false,
           "refId": "A"
         },
         {
@@ -499,6 +418,7 @@
           "expr": "(max by (silo_id, silo_name) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
           "format": "table",
           "instant": true,
+          "range": false,
           "refId": "B"
         },
         {
@@ -507,13 +427,26 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) > 0)",
+          "expr": "(max by (silo_id, silo_name) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) \u003e 0)",
           "format": "table",
           "instant": true,
+          "range": false,
           "refId": "C"
         }
       ],
       "title": "Silo quota utilization",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 14,
+        "x": 0,
+        "y": 20
+      },
+      "repeatDirection": "h",
       "transformations": [
         {
           "id": "merge",
@@ -527,185 +460,42 @@
               "silo_id": true
             },
             "indexByName": {
-              "silo_name": 0,
               "Value #A": 1,
               "Value #B": 2,
-              "Value #C": 3
+              "Value #C": 3,
+              "silo_name": 0
             },
             "renameByName": {
-              "silo_name": "Silo",
               "Value #A": "Capacity",
               "Value #B": "Provisioned",
-              "Value #C": "Utilization"
+              "Value #C": "Utilization",
+              "silo_name": "Silo"
             }
           }
         }
       ],
-      "type": "table"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "blue"
-          },
-          "mappings": [],
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              }
-            ]
-          },
-          "unit": "bytes"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 10,
-        "w": 10,
-        "x": 14,
-        "y": 20
-      },
-      "id": 7,
       "options": {
-        "displayMode": "basic",
-        "namePlacement": "left",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showUnfilled": false,
-        "valueMode": "color"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "sort_desc(topk(10, (max by (silo_name, project_id, project_name) (project_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name!=\"\"}) or label_replace(max by (silo_name, project_id) (project_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=\"\"}), \"project_name\", \"$1\", \"project_id\", \"(.*)\")) > 0))",
-          "instant": true,
-          "legendFormat": "{{silo_name}} / {{project_name}}",
-          "refId": "A"
-        }
-      ],
-      "title": "Top projects by provisioned",
-      "type": "bargauge"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic-by-name"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "lineWidth": 1,
-            "showPoints": "never"
-          },
-          "min": 0,
-          "max": 1,
-          "unit": "percentunit"
-        },
-        "overrides": [
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "sortBy": [
           {
-            "matcher": {
-              "id": "byValue",
-              "options": {
-                "reducer": "max",
-                "op": "lte",
-                "value": 0
-              }
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "legend": true,
-                  "tooltip": true,
-                  "viz": true
-                }
-              }
-            ]
+            "displayName": "Utilization",
+            "desc": true
           }
-        ]
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 30
-      },
-      "id": 8,
-      "options": {
-        "legend": {
-          "calcs": [
-            "max",
-            "lastNotNull"
+        ],
+        "footer": {
+          "show": true,
+          "reducer": [
+            "sum"
           ],
-          "displayMode": "table",
-          "placement": "right",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
+          "fields": [
+            "Capacity",
+            "Provisioned"
+          ],
+          "countRows": false
         },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) > 0)",
-          "legendFormat": "{{silo_name}}",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Silo quota utilization over time",
-      "type": "timeseries"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 38
-      },
-      "id": 9,
-      "panels": [],
-      "title": "Virtual storage",
-      "type": "row"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
+        "cellHeight": "sm"
       },
       "fieldConfig": {
         "defaults": {
@@ -713,7 +503,8 @@
             "align": "auto",
             "cellOptions": {
               "type": "auto"
-            }
+            },
+            "inspect": false
           }
         },
         "overrides": [
@@ -734,15 +525,15 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "blue"
+                  "fixedColor": "blue",
+                  "mode": "fixed"
                 }
               },
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "gauge",
                   "mode": "basic",
+                  "type": "gauge",
                   "valueDisplayMode": "text"
                 }
               }
@@ -775,43 +566,19 @@
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "gauge",
                   "mode": "basic",
+                  "type": "gauge",
                   "valueDisplayMode": "text"
                 }
               }
             ]
           }
         ]
-      },
-      "gridPos": {
-        "h": 10,
-        "w": 14,
-        "x": 0,
-        "y": 39
-      },
-      "id": 10,
-      "options": {
-        "cellHeight": "sm",
-        "footer": {
-          "show": true,
-          "reducer": [
-            "sum"
-          ],
-          "fields": [
-            "Capacity",
-            "Provisioned"
-          ],
-          "countRows": false
-        },
-        "showHeader": true,
-        "sortBy": [
-          {
-            "desc": true,
-            "displayName": "Utilization"
-          }
-        ]
-      },
+      }
+    },
+    {
+      "type": "bargauge",
+      "id": 7,
       "targets": [
         {
           "datasource": {
@@ -819,111 +586,73 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
-          "format": "table",
+          "expr": "sort_desc(topk(10, (max by (silo_name, project_id, project_name) (project_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name!=\"\"}) or label_replace(max by (silo_name, project_id) (project_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=\"\"}), \"project_name\", \"$1\", \"project_id\", \"(.*)\")) \u003e 0))",
           "instant": true,
+          "legendFormat": "{{silo_name}} / {{project_name}}",
+          "range": false,
           "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
-          "format": "table",
-          "instant": true,
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) > 0)",
-          "format": "table",
-          "instant": true,
-          "refId": "C"
         }
       ],
-      "title": "Silo quota utilization",
-      "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true,
-              "silo_id": true
-            },
-            "indexByName": {
-              "silo_name": 0,
-              "Value #A": 1,
-              "Value #B": 2,
-              "Value #C": 3
-            },
-            "renameByName": {
-              "silo_name": "Silo",
-              "Value #A": "Capacity",
-              "Value #B": "Provisioned",
-              "Value #C": "Utilization"
-            }
-          }
-        }
-      ],
-      "type": "table"
-    },
-    {
+      "title": "Top projects by provisioned",
+      "transparent": false,
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "blue"
-          },
-          "mappings": [],
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              }
-            ]
-          },
-          "unit": "bytes"
-        },
-        "overrides": []
       },
       "gridPos": {
         "h": 10,
         "w": 10,
         "x": 14,
-        "y": 39
+        "y": 20
       },
-      "id": 11,
+      "repeatDirection": "h",
       "options": {
         "displayMode": "basic",
+        "valueMode": "color",
         "namePlacement": "left",
-        "orientation": "horizontal",
+        "showUnfilled": false,
+        "sizing": "",
+        "minVizWidth": 0,
+        "minVizHeight": 0,
+        "legend": {
+          "displayMode": "",
+          "placement": "",
+          "showLegend": false,
+          "calcs": []
+        },
         "reduceOptions": {
+          "values": false,
           "calcs": [
             "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+          ]
         },
-        "showUnfilled": false,
-        "valueMode": "color"
+        "maxVizHeight": 0,
+        "orientation": "horizontal"
       },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 8,
       "targets": [
         {
           "datasource": {
@@ -931,42 +660,63 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sort_desc(topk(10, (max by (silo_name, project_id, project_name) (project_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name!=\"\"}) or label_replace(max by (silo_name, project_id) (project_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=\"\"}), \"project_name\", \"$1\", \"project_id\", \"(.*)\")) > 0))",
-          "instant": true,
-          "legendFormat": "{{silo_name}} / {{project_name}}",
+          "expr": "(max by (silo_id, silo_name) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) \u003e 0)",
+          "legendFormat": "{{silo_name}}",
           "refId": "A"
         }
       ],
-      "title": "Top projects by provisioned",
-      "type": "bargauge"
-    },
-    {
+      "title": "Silo quota utilization over time",
+      "transparent": false,
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 30
+      },
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
       "fieldConfig": {
         "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
           "color": {
             "mode": "palette-classic-by-name"
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 0,
             "lineWidth": 1,
+            "fillOpacity": 0,
             "showPoints": "never"
-          },
-          "min": 0,
-          "max": 1,
-          "unit": "percentunit"
+          }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byValue",
               "options": {
-                "reducer": "max",
                 "op": "lte",
+                "reducer": "max",
                 "value": 0
               }
             },
@@ -982,31 +732,24 @@
             ]
           }
         ]
-      },
+      }
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "title": "Virtual storage",
       "gridPos": {
-        "h": 8,
+        "h": 1,
         "w": 24,
         "x": 0,
-        "y": 49
+        "y": 38
       },
-      "id": 12,
-      "options": {
-        "legend": {
-          "calcs": [
-            "max",
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "right",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
+      "id": 9,
+      "panels": []
+    },
+    {
+      "type": "table",
+      "id": 10,
       "targets": [
         {
           "datasource": {
@@ -1014,53 +757,394 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) > 0)",
+          "expr": "(max by (silo_id, silo_name) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(max by (silo_id, silo_name) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(max by (silo_id, silo_name) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) \u003e 0)",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "title": "Silo quota utilization",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 14,
+        "x": 0,
+        "y": 39
+      },
+      "repeatDirection": "h",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "silo_id": true
+            },
+            "indexByName": {
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "silo_name": 0
+            },
+            "renameByName": {
+              "Value #A": "Capacity",
+              "Value #B": "Provisioned",
+              "Value #C": "Utilization",
+              "silo_name": "Silo"
+            }
+          }
+        }
+      ],
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "sortBy": [
+          {
+            "displayName": "Utilization",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": true,
+          "reducer": [
+            "sum"
+          ],
+          "fields": [
+            "Capacity",
+            "Provisioned"
+          ],
+          "countRows": false
+        },
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Capacity|Provisioned"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "gauge",
+                  "valueDisplayMode": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Utilization"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-GrYlRd"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "gauge",
+                  "valueDisplayMode": "text"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "bargauge",
+      "id": 11,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sort_desc(topk(10, (max by (silo_name, project_id, project_name) (project_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name!=\"\"}) or label_replace(max by (silo_name, project_id) (project_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=\"\"}), \"project_name\", \"$1\", \"project_id\", \"(.*)\")) \u003e 0))",
+          "instant": true,
+          "legendFormat": "{{silo_name}} / {{project_name}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Top projects by provisioned",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 10,
+        "x": 14,
+        "y": 39
+      },
+      "repeatDirection": "h",
+      "options": {
+        "displayMode": "basic",
+        "valueMode": "color",
+        "namePlacement": "left",
+        "showUnfilled": false,
+        "sizing": "",
+        "minVizWidth": 0,
+        "minVizHeight": 0,
+        "legend": {
+          "displayMode": "",
+          "placement": "",
+          "showLegend": false,
+          "calcs": []
+        },
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "maxVizHeight": 0,
+        "orientation": "horizontal"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 12,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(max by (silo_id, silo_name) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) \u003e 0)",
           "legendFormat": "{{silo_name}}",
-          "range": true,
           "refId": "A"
         }
       ],
       "title": "Silo quota utilization over time",
-      "type": "timeseries"
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 49
+      },
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byValue",
+              "options": {
+                "op": "lte",
+                "reducer": "max",
+                "value": 0
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": true,
+                  "viz": true
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
-  "preload": false,
-  "schemaVersion": 42,
-  "tags": [],
   "templating": {
     "list": [
       {
+        "type": "datasource",
+        "name": "datasource",
+        "skipUrlSync": false,
+        "query": "prometheus",
         "current": {
           "text": "Prometheus",
           "value": "prometheus"
         },
-        "name": "datasource",
-        "query": "prometheus",
-        "regex": "",
-        "type": "datasource"
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30
       },
       {
-        "current": {
-          "text": "",
-          "value": ""
+        "type": "query",
+        "name": "oxide_host",
+        "skipUrlSync": false,
+        "query": {
+          "qryType": 1,
+          "query": "label_values(silo_quota:cpu_capacity, oxide_host)"
         },
         "datasource": {
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "definition": "label_values(silo_quota:cpu_capacity, oxide_host)",
-        "multi": false,
-        "name": "oxide_host",
-        "query": {
-          "qryType": 1,
-          "query": "label_values(silo_quota:cpu_capacity, oxide_host)"
+        "current": {
+          "text": "",
+          "value": ""
         },
+        "multi": false,
+        "allowCustomValue": true,
         "refresh": 2,
         "sort": 1,
-        "type": "query"
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "definition": "label_values(silo_quota:cpu_capacity, oxide_host)"
       },
       {
-        "allValue": ".*",
+        "type": "query",
+        "name": "silo_name",
+        "skipUrlSync": false,
+        "query": {
+          "qryType": 1,
+          "query": "label_values(silo_quota:cpu_capacity{oxide_host=\"$oxide_host\"}, silo_name)"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
         "current": {
           "text": [
             "All"
@@ -1069,32 +1153,35 @@
             "$__all"
           ]
         },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "definition": "label_values(silo_quota:cpu_capacity{oxide_host=\"$oxide_host\"}, silo_name)",
-        "includeAll": true,
         "multi": true,
-        "name": "silo_name",
-        "options": [],
-        "query": {
-          "qryType": 1,
-          "query": "label_values(silo_quota:cpu_capacity{oxide_host=\"$oxide_host\"}, silo_name)"
-        },
+        "allowCustomValue": true,
         "refresh": 2,
-        "regex": "",
         "sort": 1,
-        "type": "query"
+        "includeAll": true,
+        "allValue": ".*",
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "definition": "label_values(silo_quota:cpu_capacity{oxide_host=\"$oxide_host\"}, silo_name)"
       }
     ]
   },
-  "time": {
-    "from": "now-6h",
-    "to": "now"
+  "annotations": {
+    "list": [
+      {
+        "name": "Annotations \u0026 Alerts",
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "type": "dashboard",
+        "builtIn": 1,
+        "placement": "inControlsMenu"
+      }
+    ]
   },
-  "timepicker": {},
-  "timezone": "browser",
-  "title": "Quota utilization",
-  "uid": "quota-utilization"
+  "preload": false
 }
