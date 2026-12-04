@@ -11,6 +11,7 @@ clean:
 	rm -rf dist
 
 generate-examples:
+	rm -f example/grafana/dashboards/*.json
 	go -C example/grafana run ./generate dashboards
 
 lint:

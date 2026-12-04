@@ -6,7 +6,11 @@ const dashboardDir = path.join(__dirname, "../grafana/dashboards");
 
 // Allow specified panels and sections to be empty, e.g. because
 // metrics aren't available or are otherwise expected to be empty.
-const allowEmptyPanels = new Set(["5xx error rate"]);
+const allowEmptyPanels = new Set([
+  "5xx error rate",
+  "Dropped samples by target",
+  "Expired sampler targets",
+]);
 const allowEmptySections = new Set(["sled-agent"]);
 
 const dashboards = fs
@@ -16,16 +20,19 @@ const dashboards = fs
     const content = JSON.parse(
       fs.readFileSync(path.join(dashboardDir, f), "utf-8"),
     );
+    type Panel = { id: number; title: string; type: string; panels?: Panel[] };
     let section = "";
-    const panels = (content.panels || [])
-      .map((p: { id: number; title: string; type: string }) => {
-        if (p.type === "row") {
-          section = p.title;
-          return null;
-        }
-        return { id: p.id, title: p.title, section };
-      })
-      .filter(Boolean) as { id: number; title: string; section: string }[];
+    const panels = (content.panels || []).flatMap((p: Panel) => {
+      if (p.type === "row") {
+        section = p.title;
+        return (p.panels || []).map((c) => ({
+          id: c.id,
+          title: c.title,
+          section,
+        }));
+      }
+      return [{ id: p.id, title: p.title, section }];
+    }) as { id: number; title: string; section: string }[];
     return {
       file: f,
       uid: content.uid as string,
@@ -41,9 +48,17 @@ for (const dashboard of dashboards) {
     await page.goto(`/d/${dashboard.uid}`);
     await page.waitForLoadState("networkidle");
 
+    const expandRow = page.locator('button[aria-label^="Expand row"]');
+    for (let i = 0; i < 20 && (await expandRow.count()) > 0; i++) {
+      await expandRow.first().click();
+    }
+
     // Scroll to the bottom to force Grafana to render all panels.
     for (let attempt = 0; attempt < 20; attempt++) {
-      await page.evaluate(() => window.scrollBy(0, 1000));
+      await page
+        .locator("[data-viz-panel-key]")
+        .last()
+        .scrollIntoViewIfNeeded();
       await page.waitForTimeout(300);
       const currentCount = await page.locator("[data-viz-panel-key]").count();
       if (currentCount === dashboard.panels.length) {

@@ -18,7 +18,9 @@ jobs:
     - name: generate-examples
       run: |
         make generate-examples
-        if ! git diff --exit-code; then
+        if [ -n "$(git status --porcelain)" ]; then
+          git status --short
+          git diff
           echo 'Generated files are out of date. Run `make generate-examples` and commit the result.'
           exit 1
         fi

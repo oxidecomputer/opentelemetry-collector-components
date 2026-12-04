@@ -25,7 +25,6 @@
   },
   "fiscalYearStartMonth": 0,
   "schemaVersion": 42,
-  "version": 1,
   "panels": [
     {
       "type": "row",
@@ -50,7 +49,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (operation_id) (rate(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"nexus-external\",operation_id=~\"$operation_id\",status_code=~\"$status_code\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\tsum by (operation_id) (\n\t\t\t\t  rate(\n\t\t\t\t    http_service:request_latency_histogram_count{id=~\"$id\",name=\"nexus-external\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"$status_code\"}[$__rate_interval]\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "legendFormat": "{{operation_id}}",
           "refId": "A"
         }
@@ -93,41 +92,7 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -142,7 +107,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (operation_id) (rate(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"nexus-external\",operation_id=~\"$operation_id\",status_code=~\"5..\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\tsum by (operation_id) (\n\t\t\t\t  rate(\n\t\t\t\t    http_service:request_latency_histogram_count{id=~\"$id\",name=\"nexus-external\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"5..\"}[$__rate_interval]\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "legendFormat": "{{operation_id}}",
           "refId": "A"
         }
@@ -185,41 +150,7 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -234,7 +165,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.9, sum by (le, operation_id) (rate(http_service:request_latency_histogram_bucket{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"nexus-external\",operation_id=~\"$operation_id\",status_code=~\"$status_code\"}[$__rate_interval])))",
+          "expr": "\n\t\t\t\thistogram_quantile(\n\t\t\t\t  0.9,\n\t\t\t\t  sum by (le, operation_id) (\n\t\t\t\t    rate(\n\t\t\t\t      http_service:request_latency_histogram_bucket{id=~\"$id\",name=\"nexus-external\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"$status_code\"}[$__rate_interval]\n\t\t\t\t    )\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "legendFormat": "{{operation_id}}",
           "refId": "A"
         }
@@ -277,48 +208,14 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
     },
     {
       "type": "heatmap",
-      "id": 10,
+      "id": 4,
       "targets": [
         {
           "datasource": {
@@ -326,7 +223,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (le) (rate(http_service:request_latency_histogram_bucket{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"nexus-external\",operation_id=~\"$operation_id\",status_code=~\"$status_code\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\tsum by (le) (\n\t\t\t\t  rate(\n\t\t\t\t    http_service:request_latency_histogram_bucket{id=~\"$id\",name=\"nexus-external\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"$status_code\"}[$__rate_interval]\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "format": "heatmap",
           "legendFormat": "{{le}}",
           "refId": "A"
@@ -418,7 +315,7 @@
     },
     {
       "type": "timeseries",
-      "id": 4,
+      "id": 5,
       "targets": [
         {
           "datasource": {
@@ -426,7 +323,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (operation_id) (rate(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"nexus-internal\",operation_id=~\"$operation_id\",status_code=~\"$status_code\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\tsum by (operation_id) (\n\t\t\t\t  rate(\n\t\t\t\t    http_service:request_latency_histogram_count{id=~\"$id\",name=\"nexus-internal\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"$status_code\"}[$__rate_interval]\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "legendFormat": "{{operation_id}}",
           "refId": "A"
         }
@@ -469,48 +366,14 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
     },
     {
       "type": "timeseries",
-      "id": 5,
+      "id": 6,
       "targets": [
         {
           "datasource": {
@@ -518,7 +381,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (operation_id) (rate(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"nexus-internal\",operation_id=~\"$operation_id\",status_code=~\"5..\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\tsum by (operation_id) (\n\t\t\t\t  rate(\n\t\t\t\t    http_service:request_latency_histogram_count{id=~\"$id\",name=\"nexus-internal\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"5..\"}[$__rate_interval]\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "legendFormat": "{{operation_id}}",
           "refId": "A"
         }
@@ -561,48 +424,14 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
     },
     {
       "type": "timeseries",
-      "id": 6,
+      "id": 7,
       "targets": [
         {
           "datasource": {
@@ -610,7 +439,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.9, sum by (le, operation_id) (rate(http_service:request_latency_histogram_bucket{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"nexus-internal\",operation_id=~\"$operation_id\",status_code=~\"$status_code\"}[$__rate_interval])))",
+          "expr": "\n\t\t\t\thistogram_quantile(\n\t\t\t\t  0.9,\n\t\t\t\t  sum by (le, operation_id) (\n\t\t\t\t    rate(\n\t\t\t\t      http_service:request_latency_histogram_bucket{id=~\"$id\",name=\"nexus-internal\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"$status_code\"}[$__rate_interval]\n\t\t\t\t    )\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "legendFormat": "{{operation_id}}",
           "refId": "A"
         }
@@ -653,48 +482,14 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
     },
     {
       "type": "heatmap",
-      "id": 11,
+      "id": 8,
       "targets": [
         {
           "datasource": {
@@ -702,7 +497,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (le) (rate(http_service:request_latency_histogram_bucket{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"nexus-internal\",operation_id=~\"$operation_id\",status_code=~\"$status_code\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\tsum by (le) (\n\t\t\t\t  rate(\n\t\t\t\t    http_service:request_latency_histogram_bucket{id=~\"$id\",name=\"nexus-internal\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"$status_code\"}[$__rate_interval]\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "format": "heatmap",
           "legendFormat": "{{le}}",
           "refId": "A"
@@ -794,7 +589,7 @@
     },
     {
       "type": "timeseries",
-      "id": 7,
+      "id": 9,
       "targets": [
         {
           "datasource": {
@@ -802,7 +597,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (operation_id) (rate(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"management-gateway-service\",operation_id=~\"$operation_id\",status_code=~\"$status_code\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\tsum by (operation_id) (\n\t\t\t\t  rate(\n\t\t\t\t    http_service:request_latency_histogram_count{id=~\"$id\",name=\"management-gateway-service\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"$status_code\"}[$__rate_interval]\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "legendFormat": "{{operation_id}}",
           "refId": "A"
         }
@@ -845,48 +640,14 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
     },
     {
       "type": "timeseries",
-      "id": 8,
+      "id": 10,
       "targets": [
         {
           "datasource": {
@@ -894,7 +655,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (operation_id) (rate(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"management-gateway-service\",operation_id=~\"$operation_id\",status_code=~\"5..\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\tsum by (operation_id) (\n\t\t\t\t  rate(\n\t\t\t\t    http_service:request_latency_histogram_count{id=~\"$id\",name=\"management-gateway-service\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"5..\"}[$__rate_interval]\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "legendFormat": "{{operation_id}}",
           "refId": "A"
         }
@@ -937,48 +698,14 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
     },
     {
       "type": "timeseries",
-      "id": 9,
+      "id": 11,
       "targets": [
         {
           "datasource": {
@@ -986,7 +713,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.9, sum by (le, operation_id) (rate(http_service:request_latency_histogram_bucket{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"management-gateway-service\",operation_id=~\"$operation_id\",status_code=~\"$status_code\"}[$__rate_interval])))",
+          "expr": "\n\t\t\t\thistogram_quantile(\n\t\t\t\t  0.9,\n\t\t\t\t  sum by (le, operation_id) (\n\t\t\t\t    rate(\n\t\t\t\t      http_service:request_latency_histogram_bucket{id=~\"$id\",name=\"management-gateway-service\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"$status_code\"}[$__rate_interval]\n\t\t\t\t    )\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "legendFormat": "{{operation_id}}",
           "refId": "A"
         }
@@ -1029,41 +756,7 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -1078,7 +771,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (le) (rate(http_service:request_latency_histogram_bucket{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"management-gateway-service\",operation_id=~\"$operation_id\",status_code=~\"$status_code\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\tsum by (le) (\n\t\t\t\t  rate(\n\t\t\t\t    http_service:request_latency_histogram_bucket{id=~\"$id\",name=\"management-gateway-service\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"$status_code\"}[$__rate_interval]\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "format": "heatmap",
           "legendFormat": "{{le}}",
           "refId": "A"
@@ -1178,7 +871,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (operation_id) (rate(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"sled-agent\",operation_id=~\"$operation_id\",status_code=~\"$status_code\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\tsum by (operation_id) (\n\t\t\t\t  rate(\n\t\t\t\t    http_service:request_latency_histogram_count{id=~\"$id\",name=\"sled-agent\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"$status_code\"}[$__rate_interval]\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "legendFormat": "{{operation_id}}",
           "refId": "A"
         }
@@ -1221,41 +914,7 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -1270,7 +929,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (operation_id) (rate(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"sled-agent\",operation_id=~\"$operation_id\",status_code=~\"5..\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\tsum by (operation_id) (\n\t\t\t\t  rate(\n\t\t\t\t    http_service:request_latency_histogram_count{id=~\"$id\",name=\"sled-agent\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"5..\"}[$__rate_interval]\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "legendFormat": "{{operation_id}}",
           "refId": "A"
         }
@@ -1313,41 +972,7 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -1362,7 +987,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.9, sum by (le, operation_id) (rate(http_service:request_latency_histogram_bucket{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"sled-agent\",operation_id=~\"$operation_id\",status_code=~\"$status_code\"}[$__rate_interval])))",
+          "expr": "\n\t\t\t\thistogram_quantile(\n\t\t\t\t  0.9,\n\t\t\t\t  sum by (le, operation_id) (\n\t\t\t\t    rate(\n\t\t\t\t      http_service:request_latency_histogram_bucket{id=~\"$id\",name=\"sled-agent\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"$status_code\"}[$__rate_interval]\n\t\t\t\t    )\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "legendFormat": "{{operation_id}}",
           "refId": "A"
         }
@@ -1405,41 +1030,7 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -1454,7 +1045,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (le) (rate(http_service:request_latency_histogram_bucket{oxide_host=\"$oxide_host\",id=~\"$id\",name=\"sled-agent\",operation_id=~\"$operation_id\",status_code=~\"$status_code\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\tsum by (le) (\n\t\t\t\t  rate(\n\t\t\t\t    http_service:request_latency_histogram_bucket{id=~\"$id\",name=\"sled-agent\",operation_id=~\"$operation_id\",oxide_host=\"$oxide_host\",status_code=~\"$status_code\"}[$__rate_interval]\n\t\t\t\t  )\n\t\t\t\t)\n\t\t\t",
           "format": "heatmap",
           "legendFormat": "{{le}}",
           "refId": "A"

@@ -17,7 +17,17 @@ func QuotaUtilization() *dashboard.DashboardBuilder {
 		Title("Quota utilization").
 		Editable().
 		Tooltip(1).
-		Timepicker(dashboard.NewTimePickerBuilder()).
+		Timepicker(dashboard.NewTimePickerBuilder().
+			RefreshIntervals([]string{"5s",
+				"10s",
+				"30s",
+				"1m",
+				"5m",
+				"15m",
+				"30m",
+				"1h",
+				"2h",
+				"1d"})).
 		Variables([]cog.Builder[dashboard.VariableModel]{dashboard.NewDatasourceVariableBuilder("datasource").
 			Name("datasource").
 			Type("prometheus").
@@ -51,42 +61,109 @@ func QuotaUtilization() *dashboard.DashboardBuilder {
 		Preload(false).
 		WithRow(dashboard.NewRowBuilder("CPU").
 			Title("CPU").
-			GridPos(dashboard.GridPos{H: 1, W: 24, X: 0, Y: 0}).
 			Id(1)).
 		WithPanel(table.NewPanelBuilder().
 			Id(2).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 				EditorMode("code").
-				Expr("(max by (silo_id, silo_name) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))").
+				Expr(`
+					(
+					    max by (silo_id, silo_name) (
+					      silo_quota:cpu_capacity{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+					    )
+					  or
+					    label_replace(
+					      max by (silo_id) (
+					        silo_quota:cpu_capacity{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+					      ),
+					      "silo_name",
+					      "$1",
+					      "silo_id",
+					      "(.*)"
+					    )
+					)
+				`).
 				Format("table").
 				Instant().
 				RefId("A"),
 				prometheus.NewDataqueryBuilder().
 					Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 					EditorMode("code").
-					Expr("(max by (silo_id, silo_name) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))").
+					Expr(`
+						(
+						    max by (silo_id, silo_name) (
+						      silo_quota:cpu_provisioned{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+						    )
+						  or
+						    label_replace(
+						      max by (silo_id) (
+						        silo_quota:cpu_provisioned{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+						      ),
+						      "silo_name",
+						      "$1",
+						      "silo_id",
+						      "(.*)"
+						    )
+						)
+					`).
 					Format("table").
 					Instant().
 					RefId("B"),
 				prometheus.NewDataqueryBuilder().
 					Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 					EditorMode("code").
-					Expr("(max by (silo_id, silo_name) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) > 0)").
+					Expr(`
+						  (
+						      max by (silo_id, silo_name) (
+						        silo_quota:cpu_provisioned{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+						      )
+						    or
+						      label_replace(
+						        max by (silo_id) (
+						          silo_quota:cpu_provisioned{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+						        ),
+						        "silo_name",
+						        "$1",
+						        "silo_id",
+						        "(.*)"
+						      )
+						  )
+						/
+						  (
+						      (
+						          max by (silo_id, silo_name) (
+						            silo_quota:cpu_capacity{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+						          )
+						        or
+						          label_replace(
+						            max by (silo_id) (
+						              silo_quota:cpu_capacity{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+						            ),
+						            "silo_name",
+						            "$1",
+						            "silo_id",
+						            "(.*)"
+						          )
+						      )
+						    >
+						      0
+						  )
+					`).
 					Format("table").
 					Instant().
 					RefId("C")}).
 			Title("Silo quota utilization").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
-			GridPos(dashboard.GridPos{H: 10, W: 14, X: 0, Y: 1}).
 			Height(10).
 			Span(14).
+			RepeatDirection("h").
 			Transformations([]dashboard.DataTransformerConfig{dashboard.DataTransformerConfig{Id: "merge", Options: map[string]interface{}{}},
-				dashboard.DataTransformerConfig{Id: "organize", Options: map[string]interface{}{"excludeByName": map[string]interface{}{"Time": true, "silo_id": true}, "indexByName": map[string]interface{}{"Value #B": 2, "Value #C": 3, "silo_name": 0, "Value #A": 1}, "renameByName": map[string]interface{}{"Value #A": "Capacity", "Value #B": "Provisioned", "Value #C": "Utilization", "silo_name": "Silo"}}}}).
+				dashboard.DataTransformerConfig{Id: "organize", Options: map[string]interface{}{"excludeByName": map[string]interface{}{"Time": true, "silo_id": true}, "indexByName": map[string]interface{}{"Value #A": 1, "Value #B": 2, "Value #C": 3, "silo_name": 0}, "renameByName": map[string]interface{}{"Value #A": "Capacity", "Value #B": "Provisioned", "Value #C": "Utilization", "silo_name": "Silo"}}}}).
 			WithOverride(dashboard.MatcherConfig{Id: "byRegexp", Options: "Capacity|Provisioned"}, []dashboard.DynamicConfigValue{dashboard.DynamicConfigValue{Id: "unit", Value: "suffix: vCPU"},
 				dashboard.DynamicConfigValue{Id: "min", Value: 0},
 				dashboard.DynamicConfigValue{Id: "color", Value: map[string]interface{}{"fixedColor": "blue", "mode": "fixed"}},
-				dashboard.DynamicConfigValue{Id: "custom.cellOptions", Value: map[string]interface{}{"valueDisplayMode": "text", "mode": "basic", "type": "gauge"}}}).
+				dashboard.DynamicConfigValue{Id: "custom.cellOptions", Value: map[string]interface{}{"mode": "basic", "type": "gauge", "valueDisplayMode": "text"}}}).
 			WithOverride(dashboard.MatcherConfig{Id: "byName", Options: "Utilization"}, []dashboard.DynamicConfigValue{dashboard.DynamicConfigValue{Id: "unit", Value: "percentunit"},
 				dashboard.DynamicConfigValue{Id: "min", Value: 0},
 				dashboard.DynamicConfigValue{Id: "max", Value: 1},
@@ -101,7 +178,6 @@ func QuotaUtilization() *dashboard.DashboardBuilder {
 				Fields([]string{"Capacity",
 					"Provisioned"}).
 				CountRows(false)).
-			CellHeight("sm").
 			Align("auto").
 			CellOptions(common.TableAutoCellOptionsOrTableSparklineCellOptionsOrTableBarGaugeCellOptionsOrTableColoredBackgroundCellOptionsOrTableColorTextCellOptionsOrTableImageCellOptionsOrTableDataLinksCellOptionsOrTableActionsCellOptionsOrTableJsonViewCellOptions{TableAutoCellOptions: cog.ToPtr[common.TableAutoCellOptions](common.TableAutoCellOptions{Type: "auto"})})).
 		WithPanel(bargauge.NewPanelBuilder().
@@ -109,15 +185,38 @@ func QuotaUtilization() *dashboard.DashboardBuilder {
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 				EditorMode("code").
-				Expr("sort_desc(topk(10, (max by (silo_name, project_id, project_name) (project_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name!=\"\"}) or label_replace(max by (silo_name, project_id) (project_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=\"\"}), \"project_name\", \"$1\", \"project_id\", \"(.*)\")) > 0))").
+				Expr(`
+					sort_desc(
+					  topk(
+					    10,
+					      (
+					          max by (silo_name, project_id, project_name) (
+					            project_quota:cpu_provisioned{oxide_host="$oxide_host",project_name!="",silo_name=~"$silo_name"}
+					          )
+					        or
+					          label_replace(
+					            max by (silo_name, project_id) (
+					              project_quota:cpu_provisioned{oxide_host="$oxide_host",project_name="",silo_name=~"$silo_name"}
+					            ),
+					            "project_name",
+					            "$1",
+					            "project_id",
+					            "(.*)"
+					          )
+					      )
+					    >
+					      0
+					  )
+					)
+				`).
 				Instant().
 				LegendFormat("{{silo_name}} / {{project_name}}").
 				RefId("A")}).
 			Title("Top projects by provisioned").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
-			GridPos(dashboard.GridPos{H: 10, W: 10, X: 14, Y: 1}).
 			Height(10).
 			Span(10).
+			RepeatDirection("h").
 			Unit("suffix: vCPU").
 			Min(0).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
@@ -147,14 +246,50 @@ func QuotaUtilization() *dashboard.DashboardBuilder {
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 				EditorMode("code").
-				Expr("(max by (silo_id, silo_name) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) > 0)").
+				Expr(`
+					  (
+					      max by (silo_id, silo_name) (
+					        silo_quota:cpu_provisioned{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+					      )
+					    or
+					      label_replace(
+					        max by (silo_id) (
+					          silo_quota:cpu_provisioned{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+					        ),
+					        "silo_name",
+					        "$1",
+					        "silo_id",
+					        "(.*)"
+					      )
+					  )
+					/
+					  (
+					      (
+					          max by (silo_id, silo_name) (
+					            silo_quota:cpu_capacity{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+					          )
+					        or
+					          label_replace(
+					            max by (silo_id) (
+					              silo_quota:cpu_capacity{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+					            ),
+					            "silo_name",
+					            "$1",
+					            "silo_id",
+					            "(.*)"
+					          )
+					      )
+					    >
+					      0
+					  )
+				`).
 				LegendFormat("{{silo_name}}").
 				RefId("A")}).
 			Title("Silo quota utilization over time").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
-			GridPos(dashboard.GridPos{H: 8, W: 24, X: 0, Y: 11}).
 			Height(8).
 			Span(24).
+			RepeatDirection("h").
 			Unit("percentunit").
 			Min(0).
 			Max(1).
@@ -172,44 +307,108 @@ func QuotaUtilization() *dashboard.DashboardBuilder {
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
 				Sort("desc")).
-			DrawStyle("line").
-			LineWidth(1).
-			FillOpacity(0).
 			ShowPoints("never")).
 		WithRow(dashboard.NewRowBuilder("Memory").
 			Title("Memory").
-			GridPos(dashboard.GridPos{H: 1, W: 24, X: 0, Y: 19}).
 			Id(5)).
 		WithPanel(table.NewPanelBuilder().
 			Id(6).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 				EditorMode("code").
-				Expr("(max by (silo_id, silo_name) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))").
+				Expr(`
+					(
+					    max by (silo_id, silo_name) (
+					      silo_quota:memory_capacity{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+					    )
+					  or
+					    label_replace(
+					      max by (silo_id) (
+					        silo_quota:memory_capacity{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+					      ),
+					      "silo_name",
+					      "$1",
+					      "silo_id",
+					      "(.*)"
+					    )
+					)
+				`).
 				Format("table").
 				Instant().
 				RefId("A"),
 				prometheus.NewDataqueryBuilder().
 					Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 					EditorMode("code").
-					Expr("(max by (silo_id, silo_name) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))").
+					Expr(`
+						(
+						    max by (silo_id, silo_name) (
+						      silo_quota:memory_provisioned{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+						    )
+						  or
+						    label_replace(
+						      max by (silo_id) (
+						        silo_quota:memory_provisioned{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+						      ),
+						      "silo_name",
+						      "$1",
+						      "silo_id",
+						      "(.*)"
+						    )
+						)
+					`).
 					Format("table").
 					Instant().
 					RefId("B"),
 				prometheus.NewDataqueryBuilder().
 					Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 					EditorMode("code").
-					Expr("(max by (silo_id, silo_name) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) > 0)").
+					Expr(`
+						  (
+						      max by (silo_id, silo_name) (
+						        silo_quota:memory_provisioned{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+						      )
+						    or
+						      label_replace(
+						        max by (silo_id) (
+						          silo_quota:memory_provisioned{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+						        ),
+						        "silo_name",
+						        "$1",
+						        "silo_id",
+						        "(.*)"
+						      )
+						  )
+						/
+						  (
+						      (
+						          max by (silo_id, silo_name) (
+						            silo_quota:memory_capacity{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+						          )
+						        or
+						          label_replace(
+						            max by (silo_id) (
+						              silo_quota:memory_capacity{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+						            ),
+						            "silo_name",
+						            "$1",
+						            "silo_id",
+						            "(.*)"
+						          )
+						      )
+						    >
+						      0
+						  )
+					`).
 					Format("table").
 					Instant().
 					RefId("C")}).
 			Title("Silo quota utilization").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
-			GridPos(dashboard.GridPos{H: 10, W: 14, X: 0, Y: 20}).
 			Height(10).
 			Span(14).
+			RepeatDirection("h").
 			Transformations([]dashboard.DataTransformerConfig{dashboard.DataTransformerConfig{Id: "merge", Options: map[string]interface{}{}},
-				dashboard.DataTransformerConfig{Id: "organize", Options: map[string]interface{}{"excludeByName": map[string]interface{}{"Time": true, "silo_id": true}, "indexByName": map[string]interface{}{"Value #A": 1, "Value #B": 2, "Value #C": 3, "silo_name": 0}, "renameByName": map[string]interface{}{"Value #A": "Capacity", "Value #B": "Provisioned", "Value #C": "Utilization", "silo_name": "Silo"}}}}).
+				dashboard.DataTransformerConfig{Id: "organize", Options: map[string]interface{}{"excludeByName": map[string]interface{}{"silo_id": true, "Time": true}, "indexByName": map[string]interface{}{"Value #A": 1, "Value #B": 2, "Value #C": 3, "silo_name": 0}, "renameByName": map[string]interface{}{"silo_name": "Silo", "Value #A": "Capacity", "Value #B": "Provisioned", "Value #C": "Utilization"}}}}).
 			WithOverride(dashboard.MatcherConfig{Id: "byRegexp", Options: "Capacity|Provisioned"}, []dashboard.DynamicConfigValue{dashboard.DynamicConfigValue{Id: "unit", Value: "bytes"},
 				dashboard.DynamicConfigValue{Id: "min", Value: 0},
 				dashboard.DynamicConfigValue{Id: "color", Value: map[string]interface{}{"fixedColor": "blue", "mode": "fixed"}},
@@ -228,7 +427,6 @@ func QuotaUtilization() *dashboard.DashboardBuilder {
 				Fields([]string{"Capacity",
 					"Provisioned"}).
 				CountRows(false)).
-			CellHeight("sm").
 			Align("auto").
 			CellOptions(common.TableAutoCellOptionsOrTableSparklineCellOptionsOrTableBarGaugeCellOptionsOrTableColoredBackgroundCellOptionsOrTableColorTextCellOptionsOrTableImageCellOptionsOrTableDataLinksCellOptionsOrTableActionsCellOptionsOrTableJsonViewCellOptions{TableAutoCellOptions: cog.ToPtr[common.TableAutoCellOptions](common.TableAutoCellOptions{Type: "auto"})})).
 		WithPanel(bargauge.NewPanelBuilder().
@@ -236,15 +434,38 @@ func QuotaUtilization() *dashboard.DashboardBuilder {
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 				EditorMode("code").
-				Expr("sort_desc(topk(10, (max by (silo_name, project_id, project_name) (project_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name!=\"\"}) or label_replace(max by (silo_name, project_id) (project_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=\"\"}), \"project_name\", \"$1\", \"project_id\", \"(.*)\")) > 0))").
+				Expr(`
+					sort_desc(
+					  topk(
+					    10,
+					      (
+					          max by (silo_name, project_id, project_name) (
+					            project_quota:memory_provisioned{oxide_host="$oxide_host",project_name!="",silo_name=~"$silo_name"}
+					          )
+					        or
+					          label_replace(
+					            max by (silo_name, project_id) (
+					              project_quota:memory_provisioned{oxide_host="$oxide_host",project_name="",silo_name=~"$silo_name"}
+					            ),
+					            "project_name",
+					            "$1",
+					            "project_id",
+					            "(.*)"
+					          )
+					      )
+					    >
+					      0
+					  )
+					)
+				`).
 				Instant().
 				LegendFormat("{{silo_name}} / {{project_name}}").
 				RefId("A")}).
 			Title("Top projects by provisioned").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
-			GridPos(dashboard.GridPos{H: 10, W: 10, X: 14, Y: 20}).
 			Height(10).
 			Span(10).
+			RepeatDirection("h").
 			Unit("bytes").
 			Min(0).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
@@ -274,20 +495,56 @@ func QuotaUtilization() *dashboard.DashboardBuilder {
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 				EditorMode("code").
-				Expr("(max by (silo_id, silo_name) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) > 0)").
+				Expr(`
+					  (
+					      max by (silo_id, silo_name) (
+					        silo_quota:memory_provisioned{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+					      )
+					    or
+					      label_replace(
+					        max by (silo_id) (
+					          silo_quota:memory_provisioned{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+					        ),
+					        "silo_name",
+					        "$1",
+					        "silo_id",
+					        "(.*)"
+					      )
+					  )
+					/
+					  (
+					      (
+					          max by (silo_id, silo_name) (
+					            silo_quota:memory_capacity{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+					          )
+					        or
+					          label_replace(
+					            max by (silo_id) (
+					              silo_quota:memory_capacity{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+					            ),
+					            "silo_name",
+					            "$1",
+					            "silo_id",
+					            "(.*)"
+					          )
+					      )
+					    >
+					      0
+					  )
+				`).
 				LegendFormat("{{silo_name}}").
 				RefId("A")}).
 			Title("Silo quota utilization over time").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
-			GridPos(dashboard.GridPos{H: 8, W: 24, X: 0, Y: 30}).
 			Height(8).
 			Span(24).
+			RepeatDirection("h").
 			Unit("percentunit").
 			Min(0).
 			Max(1).
 			ColorScheme(dashboard.NewFieldColorBuilder().
 				Mode("palette-classic-by-name")).
-			WithOverride(dashboard.MatcherConfig{Id: "byValue", Options: map[string]interface{}{"op": "lte", "reducer": "max", "value": 0}}, []dashboard.DynamicConfigValue{dashboard.DynamicConfigValue{Id: "custom.hideFrom", Value: map[string]interface{}{"legend": true, "tooltip": true, "viz": true}}}).
+			WithOverride(dashboard.MatcherConfig{Id: "byValue", Options: map[string]interface{}{"reducer": "max", "value": 0, "op": "lte"}}, []dashboard.DynamicConfigValue{dashboard.DynamicConfigValue{Id: "custom.hideFrom", Value: map[string]interface{}{"legend": true, "tooltip": true, "viz": true}}}).
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("table").
 				Placement("right").
@@ -299,44 +556,108 @@ func QuotaUtilization() *dashboard.DashboardBuilder {
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
 				Sort("desc")).
-			DrawStyle("line").
-			LineWidth(1).
-			FillOpacity(0).
 			ShowPoints("never")).
 		WithRow(dashboard.NewRowBuilder("Virtual storage").
 			Title("Virtual storage").
-			GridPos(dashboard.GridPos{H: 1, W: 24, X: 0, Y: 38}).
 			Id(9)).
 		WithPanel(table.NewPanelBuilder().
 			Id(10).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 				EditorMode("code").
-				Expr("(max by (silo_id, silo_name) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))").
+				Expr(`
+					(
+					    max by (silo_id, silo_name) (
+					      silo_quota:virtual_storage_capacity{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+					    )
+					  or
+					    label_replace(
+					      max by (silo_id) (
+					        silo_quota:virtual_storage_capacity{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+					      ),
+					      "silo_name",
+					      "$1",
+					      "silo_id",
+					      "(.*)"
+					    )
+					)
+				`).
 				Format("table").
 				Instant().
 				RefId("A"),
 				prometheus.NewDataqueryBuilder().
 					Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 					EditorMode("code").
-					Expr("(max by (silo_id, silo_name) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))").
+					Expr(`
+						(
+						    max by (silo_id, silo_name) (
+						      silo_quota:virtual_storage_provisioned{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+						    )
+						  or
+						    label_replace(
+						      max by (silo_id) (
+						        silo_quota:virtual_storage_provisioned{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+						      ),
+						      "silo_name",
+						      "$1",
+						      "silo_id",
+						      "(.*)"
+						    )
+						)
+					`).
 					Format("table").
 					Instant().
 					RefId("B"),
 				prometheus.NewDataqueryBuilder().
 					Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 					EditorMode("code").
-					Expr("(max by (silo_id, silo_name) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) > 0)").
+					Expr(`
+						  (
+						      max by (silo_id, silo_name) (
+						        silo_quota:virtual_storage_provisioned{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+						      )
+						    or
+						      label_replace(
+						        max by (silo_id) (
+						          silo_quota:virtual_storage_provisioned{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+						        ),
+						        "silo_name",
+						        "$1",
+						        "silo_id",
+						        "(.*)"
+						      )
+						  )
+						/
+						  (
+						      (
+						          max by (silo_id, silo_name) (
+						            silo_quota:virtual_storage_capacity{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+						          )
+						        or
+						          label_replace(
+						            max by (silo_id) (
+						              silo_quota:virtual_storage_capacity{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+						            ),
+						            "silo_name",
+						            "$1",
+						            "silo_id",
+						            "(.*)"
+						          )
+						      )
+						    >
+						      0
+						  )
+					`).
 					Format("table").
 					Instant().
 					RefId("C")}).
 			Title("Silo quota utilization").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
-			GridPos(dashboard.GridPos{H: 10, W: 14, X: 0, Y: 39}).
 			Height(10).
 			Span(14).
+			RepeatDirection("h").
 			Transformations([]dashboard.DataTransformerConfig{dashboard.DataTransformerConfig{Id: "merge", Options: map[string]interface{}{}},
-				dashboard.DataTransformerConfig{Id: "organize", Options: map[string]interface{}{"excludeByName": map[string]interface{}{"Time": true, "silo_id": true}, "indexByName": map[string]interface{}{"Value #A": 1, "Value #B": 2, "Value #C": 3, "silo_name": 0}, "renameByName": map[string]interface{}{"Value #B": "Provisioned", "Value #C": "Utilization", "silo_name": "Silo", "Value #A": "Capacity"}}}}).
+				dashboard.DataTransformerConfig{Id: "organize", Options: map[string]interface{}{"renameByName": map[string]interface{}{"Value #A": "Capacity", "Value #B": "Provisioned", "Value #C": "Utilization", "silo_name": "Silo"}, "excludeByName": map[string]interface{}{"silo_id": true, "Time": true}, "indexByName": map[string]interface{}{"Value #A": 1, "Value #B": 2, "Value #C": 3, "silo_name": 0}}}}).
 			WithOverride(dashboard.MatcherConfig{Id: "byRegexp", Options: "Capacity|Provisioned"}, []dashboard.DynamicConfigValue{dashboard.DynamicConfigValue{Id: "unit", Value: "bytes"},
 				dashboard.DynamicConfigValue{Id: "min", Value: 0},
 				dashboard.DynamicConfigValue{Id: "color", Value: map[string]interface{}{"fixedColor": "blue", "mode": "fixed"}},
@@ -355,7 +676,6 @@ func QuotaUtilization() *dashboard.DashboardBuilder {
 				Fields([]string{"Capacity",
 					"Provisioned"}).
 				CountRows(false)).
-			CellHeight("sm").
 			Align("auto").
 			CellOptions(common.TableAutoCellOptionsOrTableSparklineCellOptionsOrTableBarGaugeCellOptionsOrTableColoredBackgroundCellOptionsOrTableColorTextCellOptionsOrTableImageCellOptionsOrTableDataLinksCellOptionsOrTableActionsCellOptionsOrTableJsonViewCellOptions{TableAutoCellOptions: cog.ToPtr[common.TableAutoCellOptions](common.TableAutoCellOptions{Type: "auto"})})).
 		WithPanel(bargauge.NewPanelBuilder().
@@ -363,15 +683,38 @@ func QuotaUtilization() *dashboard.DashboardBuilder {
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 				EditorMode("code").
-				Expr("sort_desc(topk(10, (max by (silo_name, project_id, project_name) (project_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name!=\"\"}) or label_replace(max by (silo_name, project_id) (project_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=\"\"}), \"project_name\", \"$1\", \"project_id\", \"(.*)\")) > 0))").
+				Expr(`
+					sort_desc(
+					  topk(
+					    10,
+					      (
+					          max by (silo_name, project_id, project_name) (
+					            project_quota:virtual_storage_provisioned{oxide_host="$oxide_host",project_name!="",silo_name=~"$silo_name"}
+					          )
+					        or
+					          label_replace(
+					            max by (silo_name, project_id) (
+					              project_quota:virtual_storage_provisioned{oxide_host="$oxide_host",project_name="",silo_name=~"$silo_name"}
+					            ),
+					            "project_name",
+					            "$1",
+					            "project_id",
+					            "(.*)"
+					          )
+					      )
+					    >
+					      0
+					  )
+					)
+				`).
 				Instant().
 				LegendFormat("{{silo_name}} / {{project_name}}").
 				RefId("A")}).
 			Title("Top projects by provisioned").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
-			GridPos(dashboard.GridPos{H: 10, W: 10, X: 14, Y: 39}).
 			Height(10).
 			Span(10).
+			RepeatDirection("h").
 			Unit("bytes").
 			Min(0).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
@@ -401,14 +744,50 @@ func QuotaUtilization() *dashboard.DashboardBuilder {
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 				EditorMode("code").
-				Expr("(max by (silo_id, silo_name) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) > 0)").
+				Expr(`
+					  (
+					      max by (silo_id, silo_name) (
+					        silo_quota:virtual_storage_provisioned{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+					      )
+					    or
+					      label_replace(
+					        max by (silo_id) (
+					          silo_quota:virtual_storage_provisioned{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+					        ),
+					        "silo_name",
+					        "$1",
+					        "silo_id",
+					        "(.*)"
+					      )
+					  )
+					/
+					  (
+					      (
+					          max by (silo_id, silo_name) (
+					            silo_quota:virtual_storage_capacity{oxide_host="$oxide_host",silo_name!="",silo_name=~"$silo_name"}
+					          )
+					        or
+					          label_replace(
+					            max by (silo_id) (
+					              silo_quota:virtual_storage_capacity{oxide_host="$oxide_host",silo_name="",silo_name=~"$silo_name"}
+					            ),
+					            "silo_name",
+					            "$1",
+					            "silo_id",
+					            "(.*)"
+					          )
+					      )
+					    >
+					      0
+					  )
+				`).
 				LegendFormat("{{silo_name}}").
 				RefId("A")}).
 			Title("Silo quota utilization over time").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
-			GridPos(dashboard.GridPos{H: 8, W: 24, X: 0, Y: 49}).
 			Height(8).
 			Span(24).
+			RepeatDirection("h").
 			Unit("percentunit").
 			Min(0).
 			Max(1).
@@ -426,8 +805,5 @@ func QuotaUtilization() *dashboard.DashboardBuilder {
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
 				Sort("desc")).
-			DrawStyle("line").
-			LineWidth(1).
-			FillOpacity(0).
 			ShowPoints("never"))
 }

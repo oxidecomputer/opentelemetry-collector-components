@@ -49,7 +49,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "1 - sum by (sled_serial) (rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=\"idle\"}[$__rate_interval])) / sum by (sled_serial) (rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\t\t  1\n\t\t\t\t\t-\n\t\t\t\t\t    sum by (sled_serial) (\n\t\t\t\t\t      rate(\n\t\t\t\t\t        sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=\"idle\"}[$__rate_interval]\n\t\t\t\t\t      )\n\t\t\t\t\t    )\n\t\t\t\t\t  /\n\t\t\t\t\t    sum by (sled_serial) (\n\t\t\t\t\t      rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}[$__rate_interval])\n\t\t\t\t\t    )\n\t\t\t\t",
           "legendFormat": "{{sled_serial}}",
           "refId": "A"
         }
@@ -94,41 +94,7 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -143,7 +109,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "1 - sum by (sled_serial, cpu_id) (rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=\"idle\"}[$__rate_interval])) / sum by (sled_serial, cpu_id) (rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\t\t  1\n\t\t\t\t\t-\n\t\t\t\t\t    sum by (sled_serial, cpu_id) (\n\t\t\t\t\t      rate(\n\t\t\t\t\t        sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=\"idle\"}[$__rate_interval]\n\t\t\t\t\t      )\n\t\t\t\t\t    )\n\t\t\t\t\t  /\n\t\t\t\t\t    sum by (sled_serial, cpu_id) (\n\t\t\t\t\t      rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}[$__rate_interval])\n\t\t\t\t\t    )\n\t\t\t\t",
           "legendFormat": "{{sled_serial}} cpu {{cpu_id}}",
           "refId": "A"
         }
@@ -188,41 +154,7 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -250,7 +182,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (zone_type) (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_type!=\"\",state=~\"sys|user\"}[$__rate_interval])) / 1e9",
+          "expr": "\n\t\t\t\t\t  sum by (zone_type) (\n\t\t\t\t\t    rate(\n\t\t\t\t\t      zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\",zone_type!=\"\"}[$__rate_interval]\n\t\t\t\t\t    )\n\t\t\t\t\t  )\n\t\t\t\t\t/\n\t\t\t\t\t  1000000000\n\t\t\t\t",
           "legendFormat": "{{zone_type}}",
           "refId": "A"
         }
@@ -296,38 +228,7 @@
           "color": {
             "mode": "palette-classic-by-name"
           },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -342,7 +243,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "topk(20, sum by (zone_name) (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\"}[$__rate_interval]))) / 1e9",
+          "expr": "\n\t\t\t\t\t  topk(\n\t\t\t\t\t    20,\n\t\t\t\t\t    sum by (zone_name) (\n\t\t\t\t\t      rate(\n\t\t\t\t\t        zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\"}[$__rate_interval]\n\t\t\t\t\t      )\n\t\t\t\t\t    )\n\t\t\t\t\t  )\n\t\t\t\t\t/\n\t\t\t\t\t  1000000000\n\t\t\t\t",
           "legendFormat": "{{zone_name}}",
           "refId": "A"
         }
@@ -388,38 +289,7 @@
           "color": {
             "mode": "palette-classic-by-name"
           },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -434,7 +304,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_type!=\"propolis-server\",state=~\"sys|user\"}[$__rate_interval])) / 1e9",
+          "expr": "\n\t\t\t\t\t  sum(\n\t\t\t\t\t    rate(\n\t\t\t\t\t      zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\",zone_type!=\"propolis-server\"}[$__rate_interval]\n\t\t\t\t\t    )\n\t\t\t\t\t  )\n\t\t\t\t\t/\n\t\t\t\t\t  1000000000\n\t\t\t\t",
           "legendFormat": "control plane",
           "refId": "A"
         },
@@ -444,7 +314,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_type=\"propolis-server\",state=~\"sys|user\"}[$__rate_interval])) / 1e9",
+          "expr": "\n\t\t\t\t\t\t  sum(\n\t\t\t\t\t\t    rate(\n\t\t\t\t\t\t      zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\",zone_type=\"propolis-server\"}[$__rate_interval]\n\t\t\t\t\t\t    )\n\t\t\t\t\t\t  )\n\t\t\t\t\t\t/\n\t\t\t\t\t\t  1000000000\n\t\t\t\t\t",
           "legendFormat": "user instances",
           "refId": "B"
         }
@@ -492,36 +362,10 @@
             "mode": "palette-classic-by-name"
           },
           "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
             "fillOpacity": 35,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
             "stacking": {
-              "mode": "normal",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+              "mode": "normal"
+            }
           }
         },
         "overrides": []
@@ -537,7 +381,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (zone_type) (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_name=~\"oxz_.*\",zone_type!=\"propolis-server\",zone_type!=\"\",state=~\"sys|user\"}[$__rate_interval])) / 1e9",
+          "expr": "\n\t\t\t\t\t  sum by (zone_type) (\n\t\t\t\t\t    rate(\n\t\t\t\t\t      zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\",zone_name=~\"oxz_.*\",zone_type!=\"\",zone_type!=\"propolis-server\"}[$__rate_interval]\n\t\t\t\t\t    )\n\t\t\t\t\t  )\n\t\t\t\t\t/\n\t\t\t\t\t  1000000000\n\t\t\t\t",
           "legendFormat": "{{zone_type}}",
           "refId": "A"
         },
@@ -547,7 +391,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_name=\"oxz_switch\",state=~\"sys|user\"}[$__rate_interval])) / 1e9",
+          "expr": "\n\t\t\t\t\t\t  sum(\n\t\t\t\t\t\t    rate(\n\t\t\t\t\t\t      zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\",zone_name=\"oxz_switch\"}[$__rate_interval]\n\t\t\t\t\t\t    )\n\t\t\t\t\t\t  )\n\t\t\t\t\t\t/\n\t\t\t\t\t\t  1000000000\n\t\t\t\t\t",
           "legendFormat": "switch",
           "refId": "B"
         },
@@ -557,7 +401,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_name=\"global\",state=~\"sys|user\"}[$__rate_interval])) / 1e9",
+          "expr": "\n\t\t\t\t\t\t  sum(\n\t\t\t\t\t\t    rate(\n\t\t\t\t\t\t      zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\",zone_name=\"global\"}[$__rate_interval]\n\t\t\t\t\t\t    )\n\t\t\t\t\t\t  )\n\t\t\t\t\t\t/\n\t\t\t\t\t\t  1000000000\n\t\t\t\t\t",
           "legendFormat": "global",
           "refId": "C"
         }
@@ -605,36 +449,10 @@
             "mode": "palette-classic-by-name"
           },
           "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
             "fillOpacity": 35,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
             "stacking": {
-              "mode": "normal",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+              "mode": "normal"
+            }
           }
         },
         "overrides": []
@@ -663,7 +481,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sort_desc(sum by (sled_serial) (zfs_pool:bytes_allocated{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}) / sum by (sled_serial) (zfs_pool:bytes_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}))",
+          "expr": "\n\t\t\t\t\tsort_desc(\n\t\t\t\t\t    sum by (sled_serial) (\n\t\t\t\t\t      zfs_pool:bytes_allocated{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}\n\t\t\t\t\t    )\n\t\t\t\t\t  /\n\t\t\t\t\t    sum by (sled_serial) (zfs_pool:bytes_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"})\n\t\t\t\t\t)\n\t\t\t\t",
           "instant": true,
           "legendFormat": "{{sled_serial}}",
           "range": false,
@@ -741,7 +559,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sort_desc(topk(15, zfs_pool:bytes_allocated{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"} / zfs_pool:bytes_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}))",
+          "expr": "\n\t\t\t\t\tsort_desc(\n\t\t\t\t\t  topk(\n\t\t\t\t\t    15,\n\t\t\t\t\t      zfs_pool:bytes_allocated{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}\n\t\t\t\t\t    /\n\t\t\t\t\t      zfs_pool:bytes_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}\n\t\t\t\t\t  )\n\t\t\t\t\t)\n\t\t\t\t",
           "instant": true,
           "legendFormat": "{{pool_name}}",
           "range": false,
@@ -819,7 +637,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sort_desc(topk(15, sum by (dataset_kind) (zfs_dataset:bytes_used{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",dataset_kind!=\"\"})))",
+          "expr": "\n\t\t\t\t\tsort_desc(\n\t\t\t\t\t  topk(\n\t\t\t\t\t    15,\n\t\t\t\t\t    sum by (dataset_kind) (\n\t\t\t\t\t      zfs_dataset:bytes_used{dataset_kind!=\"\",oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}\n\t\t\t\t\t    )\n\t\t\t\t\t  )\n\t\t\t\t\t)\n\t\t\t\t",
           "instant": true,
           "legendFormat": "{{dataset_kind}}",
           "range": false,
@@ -895,7 +713,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sort_desc(topk(15, zfs_dataset:bytes_used{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",dataset_kind!=\"\"}))",
+          "expr": "\n\t\t\t\t\tsort_desc(\n\t\t\t\t\t  topk(\n\t\t\t\t\t    15,\n\t\t\t\t\t    zfs_dataset:bytes_used{dataset_kind!=\"\",oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}\n\t\t\t\t\t  )\n\t\t\t\t\t)\n\t\t\t\t",
           "instant": true,
           "legendFormat": "{{dataset_name}}",
           "range": false,

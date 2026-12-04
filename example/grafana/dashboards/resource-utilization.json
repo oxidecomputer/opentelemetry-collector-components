@@ -25,7 +25,6 @@
   },
   "fiscalYearStartMonth": 0,
   "schemaVersion": 42,
-  "version": 29,
   "panels": [
     {
       "type": "row",
@@ -37,12 +36,12 @@
         "x": 0,
         "y": 0
       },
-      "id": 5,
+      "id": 1,
       "panels": []
     },
     {
       "type": "timeseries",
-      "id": 1,
+      "id": 2,
       "targets": [
         {
           "datasource": {
@@ -50,8 +49,8 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "1 - (sum by (oxide_host, silo_name) (rate(virtual_machine:vcpu_usage_total{state=\"idle\", oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", instance_id=~\"$instance_id\"}[5m])) / sum by (oxide_host, silo_name) (rate(virtual_machine:vcpu_usage_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", instance_id=~\"$instance_id\"}[5m])))",
-          "legendFormat": "__auto",
+          "expr": "\n\t\t  1\n\t\t-\n\t\t  (\n\t\t      sum by (oxide_host, silo_name) (\n\t\t        rate(\n\t\t          virtual_machine:vcpu_usage_total{instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\",state=\"idle\"}[$__rate_interval]\n\t\t        )\n\t\t      )\n\t\t    /\n\t\t      sum by (oxide_host, silo_name) (\n\t\t        rate(\n\t\t          virtual_machine:vcpu_usage_total{instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t        )\n\t\t      )\n\t\t  )\n\t",
+          "legendFormat": "{{silo_name}}",
           "refId": "A"
         }
       ],
@@ -76,9 +75,8 @@
           "calcs": []
         },
         "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
+          "mode": "multi",
+          "sort": "desc"
         }
       },
       "fieldConfig": {
@@ -97,48 +95,14 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
     },
     {
       "type": "timeseries",
-      "id": 2,
+      "id": 3,
       "targets": [
         {
           "datasource": {
@@ -146,8 +110,8 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "1 - (sum by (oxide_host, silo_name, project_name, instance_id) (rate(virtual_machine:vcpu_usage_total{state=\"idle\", oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", instance_id=~\"$instance_id\"}[5m])) / sum by (oxide_host, silo_name, project_name, instance_id) (rate(virtual_machine:vcpu_usage_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", instance_id=~\"$instance_id\"}[5m])))",
-          "legendFormat": "__auto",
+          "expr": "\n\t\t  1\n\t\t-\n\t\t  (\n\t\t      sum by (oxide_host, silo_name, project_name, instance_id) (\n\t\t        rate(\n\t\t          virtual_machine:vcpu_usage_total{instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\",state=\"idle\"}[$__rate_interval]\n\t\t        )\n\t\t      )\n\t\t    /\n\t\t      sum by (oxide_host, silo_name, project_name, instance_id) (\n\t\t        rate(\n\t\t          virtual_machine:vcpu_usage_total{instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t        )\n\t\t      )\n\t\t  )\n\t",
+          "legendFormat": "{{instance_id}}",
           "refId": "A"
         }
       ],
@@ -172,9 +136,8 @@
           "calcs": []
         },
         "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
+          "mode": "multi",
+          "sort": "desc"
         }
       },
       "fieldConfig": {
@@ -193,41 +156,7 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -242,582 +171,297 @@
         "x": 0,
         "y": 9
       },
-      "id": 15,
-      "panels": []
-    },
-    {
-      "type": "timeseries",
-      "id": 16,
-      "targets": [
+      "id": 4,
+      "panels": [
         {
+          "type": "timeseries",
+          "id": 5,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name) (\n\t\t\t  rate(\n\t\t\t    virtual_disk:reads_total{attached_instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{silo_name}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Disk reads by silo",
+          "transparent": false,
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name) (rate(virtual_disk:reads_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", attached_instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Disk reads by silo",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 10
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "rps",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 10
           },
-          "color": {
-            "mode": "palette-classic"
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
+          "fieldConfig": {
+            "defaults": {
+              "unit": "rps",
+              "custom": {}
             },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "overrides": []
           }
         },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 17,
-      "targets": [
         {
+          "type": "timeseries",
+          "id": 6,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name, attached_instance_id) (\n\t\t\t  rate(\n\t\t\t    virtual_disk:reads_total{attached_instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{attached_instance_id}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Disk reads by instance",
+          "transparent": false,
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name, attached_instance_id) (rate(virtual_disk:reads_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", attached_instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Disk reads by instance",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 10
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "rps",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 10
           },
-          "color": {
-            "mode": "palette-classic"
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
+          "fieldConfig": {
+            "defaults": {
+              "unit": "rps",
+              "custom": {}
             },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "overrides": []
           }
         },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 18,
-      "targets": [
         {
+          "type": "timeseries",
+          "id": 7,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name) (\n\t\t\t  rate(\n\t\t\t    virtual_disk:writes_total{attached_instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{silo_name}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Disk writes by silo",
+          "transparent": false,
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name) (rate(virtual_disk:writes_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", attached_instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Disk writes by silo",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 18
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "wps",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 18
           },
-          "color": {
-            "mode": "palette-classic"
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
+          "fieldConfig": {
+            "defaults": {
+              "unit": "wps",
+              "custom": {}
             },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "overrides": []
           }
         },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 19,
-      "targets": [
         {
+          "type": "timeseries",
+          "id": 8,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name, attached_instance_id) (\n\t\t\t  rate(\n\t\t\t    virtual_disk:writes_total{attached_instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{attached_instance_id}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Disk writes by instance",
+          "transparent": false,
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name, attached_instance_id) (rate(virtual_disk:writes_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", attached_instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Disk writes by instance",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 18
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "wps",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 18
           },
-          "color": {
-            "mode": "palette-classic"
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
+          "fieldConfig": {
+            "defaults": {
+              "unit": "wps",
+              "custom": {}
             },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "overrides": []
           }
         },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 20,
-      "targets": [
         {
+          "type": "timeseries",
+          "id": 9,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name) (\n\t\t\t  rate(\n\t\t\t    virtual_disk:flushes_total{attached_instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{silo_name}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Disk flushes by silo",
+          "transparent": false,
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name) (rate(virtual_disk:flushes_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", attached_instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Disk flushes by silo",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 26
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 26
           },
-          "color": {
-            "mode": "palette-classic"
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "custom": {}
             },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "overrides": []
           }
         },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 21,
-      "targets": [
         {
+          "type": "timeseries",
+          "id": 10,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name, attached_instance_id) (\n\t\t\t  rate(\n\t\t\t    virtual_disk:flushes_total{attached_instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{attached_instance_id}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Disk flushes by instance",
+          "transparent": false,
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name, attached_instance_id) (rate(virtual_disk:flushes_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", attached_instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Disk flushes by instance",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 26
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 26
           },
-          "color": {
-            "mode": "palette-classic"
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "custom": {}
             },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "overrides": []
           }
-        },
-        "overrides": []
-      }
+        }
+      ]
     },
     {
       "type": "row",
@@ -829,968 +473,489 @@
         "x": 0,
         "y": 34
       },
-      "id": 6,
-      "panels": []
-    },
-    {
-      "type": "timeseries",
-      "id": 3,
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name) (rate(instance_network_interface:bytes_sent_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Bytes sent by silo",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 35
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "decbytes",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 4,
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name, instance_id) (rate(instance_network_interface:bytes_sent_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Bytes sent by instance",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 35
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "decbytes",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 7,
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name) (rate(instance_network_interface:bytes_received_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Bytes received by silo",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 43
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "decbytes",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 8,
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name, instance_id) (rate(instance_network_interface:bytes_received_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Bytes received by instance",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 43
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "decbytes",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 9,
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name) (rate(instance_network_interface:packets_sent_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Packets sent by silo",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 51
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "pps",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 10,
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name, instance_id) (rate(instance_network_interface:packets_sent_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Packets sent by instance",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 51
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "pps",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
       "id": 11,
-      "targets": [
+      "panels": [
         {
+          "type": "timeseries",
+          "id": 12,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name) (\n\t\t\t  rate(\n\t\t\t    instance_network_interface:bytes_sent_total{instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{silo_name}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Bytes sent by silo",
+          "transparent": false,
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name) (rate(instance_network_interface:packets_received_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Packets received by silo",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 59
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "pps",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 35
           },
-          "color": {
-            "mode": "palette-classic"
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps",
+              "custom": {}
             },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "overrides": []
           }
         },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 12,
-      "targets": [
         {
+          "type": "timeseries",
+          "id": 13,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name, instance_id) (\n\t\t\t  rate(\n\t\t\t    instance_network_interface:bytes_sent_total{instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{instance_id}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Bytes sent by instance",
+          "transparent": false,
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name, instance_id) (rate(instance_network_interface:packets_received_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Packets received by instance",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 59
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "pps",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 35
           },
-          "color": {
-            "mode": "palette-classic"
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps",
+              "custom": {}
             },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "overrides": []
           }
         },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 13,
-      "targets": [
         {
+          "type": "timeseries",
+          "id": 14,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name) (\n\t\t\t  rate(\n\t\t\t    instance_network_interface:bytes_received_total{instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{silo_name}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Bytes received by silo",
+          "transparent": false,
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name) (rate(instance_network_interface:packets_dropped_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Packets dropped by silo",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 67
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "pps",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 43
           },
-          "color": {
-            "mode": "palette-classic"
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps",
+              "custom": {}
             },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "overrides": []
           }
         },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 14,
-      "targets": [
         {
+          "type": "timeseries",
+          "id": 15,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name, instance_id) (\n\t\t\t  rate(\n\t\t\t    instance_network_interface:bytes_received_total{instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{instance_id}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Bytes received by instance",
+          "transparent": false,
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "editorMode": "code",
-          "expr": "sum by (oxide_host, silo_name, instance_id) (rate(instance_network_interface:packets_dropped_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\", instance_id=~\"$instance_id\"}[5m]))",
-          "legendFormat": "__auto",
-          "refId": "A"
-        }
-      ],
-      "title": "Packets dropped by instance",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 67
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "pps",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 43
           },
-          "color": {
-            "mode": "palette-classic"
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps",
+              "custom": {}
             },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "overrides": []
           }
         },
-        "overrides": []
-      }
+        {
+          "type": "timeseries",
+          "id": 16,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name) (\n\t\t\t  rate(\n\t\t\t    instance_network_interface:packets_sent_total{instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{silo_name}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Packets sent by silo",
+          "transparent": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 51
+          },
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "pps",
+              "custom": {}
+            },
+            "overrides": []
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 17,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name, instance_id) (\n\t\t\t  rate(\n\t\t\t    instance_network_interface:packets_sent_total{instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{instance_id}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Packets sent by instance",
+          "transparent": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 51
+          },
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "pps",
+              "custom": {}
+            },
+            "overrides": []
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 18,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name) (\n\t\t\t  rate(\n\t\t\t    instance_network_interface:packets_received_total{instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{silo_name}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Packets received by silo",
+          "transparent": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 59
+          },
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "pps",
+              "custom": {}
+            },
+            "overrides": []
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 19,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name, instance_id) (\n\t\t\t  rate(\n\t\t\t    instance_network_interface:packets_received_total{instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{instance_id}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Packets received by instance",
+          "transparent": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 59
+          },
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "pps",
+              "custom": {}
+            },
+            "overrides": []
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 20,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name) (\n\t\t\t  rate(\n\t\t\t    instance_network_interface:packets_dropped_total{instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{silo_name}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Packets dropped by silo",
+          "transparent": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 67
+          },
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "pps",
+              "custom": {}
+            },
+            "overrides": []
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 21,
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "expr": "\n\t\t\tsum by (oxide_host, silo_name, instance_id) (\n\t\t\t  rate(\n\t\t\t    instance_network_interface:packets_dropped_total{instance_id=~\"$instance_id\",oxide_host=\"$oxide_host\",project_name=~\"$project_name\",silo_name=~\"$silo_name\"}[$__rate_interval]\n\t\t\t  )\n\t\t\t)\n\t\t",
+              "legendFormat": "{{instance_id}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Packets dropped by instance",
+          "transparent": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 67
+          },
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "pps",
+              "custom": {}
+            },
+            "overrides": []
+          }
+        }
+      ]
     }
   ],
   "templating": {

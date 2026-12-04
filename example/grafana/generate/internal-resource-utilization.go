@@ -15,8 +15,17 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 		Uid("internal-resource-utilization").
 		Title("Internal resource utilization").
 		Editable().
-		Tooltip(0).
-		Timepicker(dashboard.NewTimePickerBuilder()).
+		Timepicker(dashboard.NewTimePickerBuilder().
+			RefreshIntervals([]string{"5s",
+				"10s",
+				"30s",
+				"1m",
+				"5m",
+				"15m",
+				"30m",
+				"1h",
+				"2h",
+				"1d"})).
 		Variables([]cog.Builder[dashboard.VariableModel]{dashboard.NewQueryVariableBuilder("oxide_host").
 			Name("oxide_host").
 			Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(oxide_host)"}}).
@@ -39,29 +48,38 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 				Definition("label_values(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\"}, sled_serial)")}).
 		WithRow(dashboard.NewRowBuilder("Sled utilization").
 			Title("Sled utilization").
-			GridPos(dashboard.GridPos{H: 1, W: 24, X: 0, Y: 0}).
 			Id(5)).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(1).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 				EditorMode("code").
-				Expr("1 - sum by (sled_serial) (rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=\"idle\"}[$__rate_interval])) / sum by (sled_serial) (rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}[$__rate_interval]))").
+				Expr(`
+					  1
+					-
+					    sum by (sled_serial) (
+					      rate(
+					        sled_cpu:cpu_nsec_total{oxide_host="$oxide_host",sled_serial=~"$sled_serial",state="idle"}[$__rate_interval]
+					      )
+					    )
+					  /
+					    sum by (sled_serial) (
+					      rate(sled_cpu:cpu_nsec_total{oxide_host="$oxide_host",sled_serial=~"$sled_serial"}[$__rate_interval])
+					    )
+				`).
 				LegendFormat("{{sled_serial}}").
 				RefId("A")}).
 			Title("CPU utilization by sled").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
-			GridPos(dashboard.GridPos{H: 8, W: 24, X: 0, Y: 1}).
 			Height(8).
 			Span(24).
+			RepeatDirection("h").
 			Unit("percentunit").
 			Min(0).
 			Max(1).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
 				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
-			ColorScheme(dashboard.NewFieldColorBuilder().
-				Mode("palette-classic")).
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -69,54 +87,38 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
 				Sort("desc").
-				HideZeros(true)).
-			DrawStyle("line").
-			GradientMode("none").
-			ThresholdsStyle(common.NewGraphThresholdsStyleConfigBuilder().
-				Mode("off")).
-			LineWidth(1).
-			LineInterpolation("linear").
-			FillOpacity(0).
-			ShowPoints("auto").
-			PointSize(5).
-			AxisPlacement("auto").
-			AxisColorMode("text").
-			ScaleDistribution(common.NewScaleDistributionConfigBuilder().
-				Type("linear")).
-			AxisCenteredZero(false).
-			BarAlignment(0).
-			BarWidthFactor(0.6).
-			Stacking(common.NewStackingConfigBuilder().
-				Mode("none").
-				Group("A")).
-			HideFrom(common.NewHideSeriesConfigBuilder().
-				Tooltip(false).
-				Legend(false).
-				Viz(false)).
-			InsertNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			SpanNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			AxisBorderShow(false)).
+				HideZeros(true))).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(2).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 				EditorMode("code").
-				Expr("1 - sum by (sled_serial, cpu_id) (rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=\"idle\"}[$__rate_interval])) / sum by (sled_serial, cpu_id) (rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}[$__rate_interval]))").
+				Expr(`
+					  1
+					-
+					    sum by (sled_serial, cpu_id) (
+					      rate(
+					        sled_cpu:cpu_nsec_total{oxide_host="$oxide_host",sled_serial=~"$sled_serial",state="idle"}[$__rate_interval]
+					      )
+					    )
+					  /
+					    sum by (sled_serial, cpu_id) (
+					      rate(sled_cpu:cpu_nsec_total{oxide_host="$oxide_host",sled_serial=~"$sled_serial"}[$__rate_interval])
+					    )
+				`).
 				LegendFormat("{{sled_serial}} cpu {{cpu_id}}").
 				RefId("A")}).
 			Title("CPU utilization by sled and CPU").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
-			GridPos(dashboard.GridPos{H: 8, W: 24, X: 0, Y: 9}).
 			Height(8).
 			Span(24).
+			RepeatDirection("h").
 			Unit("percentunit").
 			Min(0).
 			Max(1).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
 				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
-			ColorScheme(dashboard.NewFieldColorBuilder().
-				Mode("palette-classic")).
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -124,49 +126,30 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
 				Sort("desc").
-				HideZeros(true)).
-			DrawStyle("line").
-			GradientMode("none").
-			ThresholdsStyle(common.NewGraphThresholdsStyleConfigBuilder().
-				Mode("off")).
-			LineWidth(1).
-			LineInterpolation("linear").
-			FillOpacity(0).
-			ShowPoints("auto").
-			PointSize(5).
-			AxisPlacement("auto").
-			AxisColorMode("text").
-			ScaleDistribution(common.NewScaleDistributionConfigBuilder().
-				Type("linear")).
-			AxisCenteredZero(false).
-			BarAlignment(0).
-			BarWidthFactor(0.6).
-			Stacking(common.NewStackingConfigBuilder().
-				Mode("none").
-				Group("A")).
-			HideFrom(common.NewHideSeriesConfigBuilder().
-				Tooltip(false).
-				Legend(false).
-				Viz(false)).
-			InsertNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			SpanNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			AxisBorderShow(false)).
+				HideZeros(true))).
 		WithRow(dashboard.NewRowBuilder("Zone utilization").
 			Title("Zone utilization").
-			GridPos(dashboard.GridPos{H: 1, W: 24, X: 0, Y: 17}).
 			Id(6)).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(3).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 				EditorMode("code").
-				Expr("sum by (zone_type) (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_type!=\"\",state=~\"sys|user\"}[$__rate_interval])) / 1e9").
+				Expr(`
+					  sum by (zone_type) (
+					    rate(
+					      zone:cpu_nsec_total{oxide_host="$oxide_host",sled_serial=~"$sled_serial",state=~"sys|user",zone_type!=""}[$__rate_interval]
+					    )
+					  )
+					/
+					  1000000000
+				`).
 				LegendFormat("{{zone_type}}").
 				RefId("A")}).
 			Title("Zone CPU usage by zone type").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
-			GridPos(dashboard.GridPos{H: 8, W: 12, X: 0, Y: 18}).
 			Height(8).
+			RepeatDirection("h").
 			Unit("suffix:cores").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
@@ -180,45 +163,30 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
 				Sort("desc").
-				HideZeros(true)).
-			DrawStyle("line").
-			GradientMode("none").
-			ThresholdsStyle(common.NewGraphThresholdsStyleConfigBuilder().
-				Mode("off")).
-			LineWidth(1).
-			LineInterpolation("linear").
-			FillOpacity(0).
-			ShowPoints("auto").
-			PointSize(5).
-			AxisPlacement("auto").
-			AxisColorMode("text").
-			ScaleDistribution(common.NewScaleDistributionConfigBuilder().
-				Type("linear")).
-			AxisCenteredZero(false).
-			BarAlignment(0).
-			BarWidthFactor(0.6).
-			Stacking(common.NewStackingConfigBuilder().
-				Mode("none").
-				Group("A")).
-			HideFrom(common.NewHideSeriesConfigBuilder().
-				Tooltip(false).
-				Legend(false).
-				Viz(false)).
-			InsertNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			SpanNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			AxisBorderShow(false)).
+				HideZeros(true))).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(4).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 				EditorMode("code").
-				Expr("topk(20, sum by (zone_name) (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\"}[$__rate_interval]))) / 1e9").
+				Expr(`
+					  topk(
+					    20,
+					    sum by (zone_name) (
+					      rate(
+					        zone:cpu_nsec_total{oxide_host="$oxide_host",sled_serial=~"$sled_serial",state=~"sys|user"}[$__rate_interval]
+					      )
+					    )
+					  )
+					/
+					  1000000000
+				`).
 				LegendFormat("{{zone_name}}").
 				RefId("A")}).
 			Title("Top zone CPU usage by zone name").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
-			GridPos(dashboard.GridPos{H: 8, W: 12, X: 12, Y: 18}).
 			Height(8).
+			RepeatDirection("h").
 			Unit("suffix:cores").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
@@ -232,51 +200,41 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
 				Sort("desc").
-				HideZeros(true)).
-			DrawStyle("line").
-			GradientMode("none").
-			ThresholdsStyle(common.NewGraphThresholdsStyleConfigBuilder().
-				Mode("off")).
-			LineWidth(1).
-			LineInterpolation("linear").
-			FillOpacity(0).
-			ShowPoints("auto").
-			PointSize(5).
-			AxisPlacement("auto").
-			AxisColorMode("text").
-			ScaleDistribution(common.NewScaleDistributionConfigBuilder().
-				Type("linear")).
-			AxisCenteredZero(false).
-			BarAlignment(0).
-			BarWidthFactor(0.6).
-			Stacking(common.NewStackingConfigBuilder().
-				Mode("none").
-				Group("A")).
-			HideFrom(common.NewHideSeriesConfigBuilder().
-				Tooltip(false).
-				Legend(false).
-				Viz(false)).
-			InsertNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			SpanNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			AxisBorderShow(false)).
+				HideZeros(true))).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(13).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 				EditorMode("code").
-				Expr("sum (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_type!=\"propolis-server\",state=~\"sys|user\"}[$__rate_interval])) / 1e9").
+				Expr(`
+					  sum(
+					    rate(
+					      zone:cpu_nsec_total{oxide_host="$oxide_host",sled_serial=~"$sled_serial",state=~"sys|user",zone_type!="propolis-server"}[$__rate_interval]
+					    )
+					  )
+					/
+					  1000000000
+				`).
 				LegendFormat("control plane").
 				RefId("A"),
 				prometheus.NewDataqueryBuilder().
 					Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 					EditorMode("code").
-					Expr("sum (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_type=\"propolis-server\",state=~\"sys|user\"}[$__rate_interval])) / 1e9").
+					Expr(`
+						  sum(
+						    rate(
+						      zone:cpu_nsec_total{oxide_host="$oxide_host",sled_serial=~"$sled_serial",state=~"sys|user",zone_type="propolis-server"}[$__rate_interval]
+						    )
+						  )
+						/
+						  1000000000
+					`).
 					LegendFormat("user instances").
 					RefId("B")}).
 			Title("Control plane vs instance CPU").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
-			GridPos(dashboard.GridPos{H: 8, W: 12, X: 0, Y: 26}).
 			Height(8).
+			RepeatDirection("h").
 			Unit("suffix:cores").
 			Min(0).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
@@ -292,56 +250,57 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 				Mode("multi").
 				Sort("desc").
 				HideZeros(true)).
-			DrawStyle("line").
-			GradientMode("none").
-			ThresholdsStyle(common.NewGraphThresholdsStyleConfigBuilder().
-				Mode("off")).
-			LineWidth(1).
-			LineInterpolation("linear").
 			FillOpacity(35).
-			ShowPoints("auto").
-			PointSize(5).
-			AxisPlacement("auto").
-			AxisColorMode("text").
-			ScaleDistribution(common.NewScaleDistributionConfigBuilder().
-				Type("linear")).
-			AxisCenteredZero(false).
-			BarAlignment(0).
-			BarWidthFactor(0.6).
 			Stacking(common.NewStackingConfigBuilder().
-				Mode("normal").
-				Group("A")).
-			HideFrom(common.NewHideSeriesConfigBuilder().
-				Tooltip(false).
-				Legend(false).
-				Viz(false)).
-			InsertNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			SpanNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			AxisBorderShow(false)).
+				Mode("normal"))).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(12).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 				EditorMode("code").
-				Expr("sum by (zone_type) (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_name=~\"oxz_.*\",zone_type!=\"propolis-server\",zone_type!=\"\",state=~\"sys|user\"}[$__rate_interval])) / 1e9").
+				Expr(`
+					  sum by (zone_type) (
+					    rate(
+					      zone:cpu_nsec_total{oxide_host="$oxide_host",sled_serial=~"$sled_serial",state=~"sys|user",zone_name=~"oxz_.*",zone_type!="",zone_type!="propolis-server"}[$__rate_interval]
+					    )
+					  )
+					/
+					  1000000000
+				`).
 				LegendFormat("{{zone_type}}").
 				RefId("A"),
 				prometheus.NewDataqueryBuilder().
 					Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 					EditorMode("code").
-					Expr("sum (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_name=\"oxz_switch\",state=~\"sys|user\"}[$__rate_interval])) / 1e9").
+					Expr(`
+						  sum(
+						    rate(
+						      zone:cpu_nsec_total{oxide_host="$oxide_host",sled_serial=~"$sled_serial",state=~"sys|user",zone_name="oxz_switch"}[$__rate_interval]
+						    )
+						  )
+						/
+						  1000000000
+					`).
 					LegendFormat("switch").
 					RefId("B"),
 				prometheus.NewDataqueryBuilder().
 					Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 					EditorMode("code").
-					Expr("sum (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_name=\"global\",state=~\"sys|user\"}[$__rate_interval])) / 1e9").
+					Expr(`
+						  sum(
+						    rate(
+						      zone:cpu_nsec_total{oxide_host="$oxide_host",sled_serial=~"$sled_serial",state=~"sys|user",zone_name="global"}[$__rate_interval]
+						    )
+						  )
+						/
+						  1000000000
+					`).
 					LegendFormat("global").
 					RefId("C")}).
 			Title("Control plane CPU by zone type").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
-			GridPos(dashboard.GridPos{H: 8, W: 12, X: 12, Y: 26}).
 			Height(8).
+			RepeatDirection("h").
 			Unit("suffix:cores").
 			Min(0).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
@@ -357,49 +316,33 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 				Mode("multi").
 				Sort("desc").
 				HideZeros(true)).
-			DrawStyle("line").
-			GradientMode("none").
-			ThresholdsStyle(common.NewGraphThresholdsStyleConfigBuilder().
-				Mode("off")).
-			LineWidth(1).
-			LineInterpolation("linear").
 			FillOpacity(35).
-			ShowPoints("auto").
-			PointSize(5).
-			AxisPlacement("auto").
-			AxisColorMode("text").
-			ScaleDistribution(common.NewScaleDistributionConfigBuilder().
-				Type("linear")).
-			AxisCenteredZero(false).
-			BarAlignment(0).
-			BarWidthFactor(0.6).
 			Stacking(common.NewStackingConfigBuilder().
-				Mode("normal").
-				Group("A")).
-			HideFrom(common.NewHideSeriesConfigBuilder().
-				Tooltip(false).
-				Legend(false).
-				Viz(false)).
-			InsertNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			SpanNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			AxisBorderShow(false)).
+				Mode("normal"))).
 		WithRow(dashboard.NewRowBuilder("Storage utilization").
 			Title("Storage utilization").
-			GridPos(dashboard.GridPos{H: 1, W: 24, X: 0, Y: 34}).
 			Id(7)).
 		WithPanel(bargauge.NewPanelBuilder().
 			Id(8).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 				EditorMode("code").
-				Expr("sort_desc(sum by (sled_serial) (zfs_pool:bytes_allocated{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}) / sum by (sled_serial) (zfs_pool:bytes_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}))").
+				Expr(`
+					sort_desc(
+					    sum by (sled_serial) (
+					      zfs_pool:bytes_allocated{oxide_host="$oxide_host",sled_serial=~"$sled_serial"}
+					    )
+					  /
+					    sum by (sled_serial) (zfs_pool:bytes_total{oxide_host="$oxide_host",sled_serial=~"$sled_serial"})
+					)
+				`).
 				Instant().
 				LegendFormat("{{sled_serial}}").
 				RefId("A")}).
 			Title("Pool allocated % by sled").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
-			GridPos(dashboard.GridPos{H: 10, W: 12, X: 0, Y: 35}).
 			Height(10).
+			RepeatDirection("h").
 			Unit("percentunit").
 			Min(0).
 			Max(1).
@@ -429,14 +372,23 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 				EditorMode("code").
-				Expr("sort_desc(topk(15, zfs_pool:bytes_allocated{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"} / zfs_pool:bytes_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}))").
+				Expr(`
+					sort_desc(
+					  topk(
+					    15,
+					      zfs_pool:bytes_allocated{oxide_host="$oxide_host",sled_serial=~"$sled_serial"}
+					    /
+					      zfs_pool:bytes_total{oxide_host="$oxide_host",sled_serial=~"$sled_serial"}
+					  )
+					)
+				`).
 				Instant().
 				LegendFormat("{{pool_name}}").
 				RefId("A")}).
 			Title("Top pools by allocated %").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
-			GridPos(dashboard.GridPos{H: 10, W: 12, X: 12, Y: 35}).
 			Height(10).
+			RepeatDirection("h").
 			Unit("percentunit").
 			Min(0).
 			Max(1).
@@ -466,14 +418,23 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 				EditorMode("code").
-				Expr("sort_desc(topk(15, sum by (dataset_kind) (zfs_dataset:bytes_used{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",dataset_kind!=\"\"})))").
+				Expr(`
+					sort_desc(
+					  topk(
+					    15,
+					    sum by (dataset_kind) (
+					      zfs_dataset:bytes_used{dataset_kind!="",oxide_host="$oxide_host",sled_serial=~"$sled_serial"}
+					    )
+					  )
+					)
+				`).
 				Instant().
 				LegendFormat("{{dataset_kind}}").
 				RefId("A")}).
 			Title("Dataset usage by kind").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
-			GridPos(dashboard.GridPos{H: 10, W: 12, X: 0, Y: 45}).
 			Height(10).
+			RepeatDirection("h").
 			Unit("bytes").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
@@ -502,14 +463,21 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 				EditorMode("code").
-				Expr("sort_desc(topk(15, zfs_dataset:bytes_used{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",dataset_kind!=\"\"}))").
+				Expr(`
+					sort_desc(
+					  topk(
+					    15,
+					    zfs_dataset:bytes_used{dataset_kind!="",oxide_host="$oxide_host",sled_serial=~"$sled_serial"}
+					  )
+					)
+				`).
 				Instant().
 				LegendFormat("{{dataset_name}}").
 				RefId("A")}).
 			Title("Top datasets by usage").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
-			GridPos(dashboard.GridPos{H: 10, W: 12, X: 12, Y: 45}).
 			Height(10).
+			RepeatDirection("h").
 			Unit("bytes").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").

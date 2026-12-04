@@ -49,7 +49,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
+          "expr": "\n\t\t\t\t\t(\n\t\t\t\t\t    max by (silo_id, silo_name) (\n\t\t\t\t\t      silo_quota:cpu_capacity{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t    )\n\t\t\t\t\t  or\n\t\t\t\t\t    label_replace(\n\t\t\t\t\t      max by (silo_id) (\n\t\t\t\t\t        silo_quota:cpu_capacity{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t      ),\n\t\t\t\t\t      \"silo_name\",\n\t\t\t\t\t      \"$1\",\n\t\t\t\t\t      \"silo_id\",\n\t\t\t\t\t      \"(.*)\"\n\t\t\t\t\t    )\n\t\t\t\t\t)\n\t\t\t\t",
           "format": "table",
           "instant": true,
           "range": false,
@@ -61,7 +61,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
+          "expr": "\n\t\t\t\t\t\t(\n\t\t\t\t\t\t    max by (silo_id, silo_name) (\n\t\t\t\t\t\t      silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t    )\n\t\t\t\t\t\t  or\n\t\t\t\t\t\t    label_replace(\n\t\t\t\t\t\t      max by (silo_id) (\n\t\t\t\t\t\t        silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t      ),\n\t\t\t\t\t\t      \"silo_name\",\n\t\t\t\t\t\t      \"$1\",\n\t\t\t\t\t\t      \"silo_id\",\n\t\t\t\t\t\t      \"(.*)\"\n\t\t\t\t\t\t    )\n\t\t\t\t\t\t)\n\t\t\t\t\t",
           "format": "table",
           "instant": true,
           "range": false,
@@ -73,7 +73,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) \u003e 0)",
+          "expr": "\n\t\t\t\t\t\t  (\n\t\t\t\t\t\t      max by (silo_id, silo_name) (\n\t\t\t\t\t\t        silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t      )\n\t\t\t\t\t\t    or\n\t\t\t\t\t\t      label_replace(\n\t\t\t\t\t\t        max by (silo_id) (\n\t\t\t\t\t\t          silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t        ),\n\t\t\t\t\t\t        \"silo_name\",\n\t\t\t\t\t\t        \"$1\",\n\t\t\t\t\t\t        \"silo_id\",\n\t\t\t\t\t\t        \"(.*)\"\n\t\t\t\t\t\t      )\n\t\t\t\t\t\t  )\n\t\t\t\t\t\t/\n\t\t\t\t\t\t  (\n\t\t\t\t\t\t      (\n\t\t\t\t\t\t          max by (silo_id, silo_name) (\n\t\t\t\t\t\t            silo_quota:cpu_capacity{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t          )\n\t\t\t\t\t\t        or\n\t\t\t\t\t\t          label_replace(\n\t\t\t\t\t\t            max by (silo_id) (\n\t\t\t\t\t\t              silo_quota:cpu_capacity{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t            ),\n\t\t\t\t\t\t            \"silo_name\",\n\t\t\t\t\t\t            \"$1\",\n\t\t\t\t\t\t            \"silo_id\",\n\t\t\t\t\t\t            \"(.*)\"\n\t\t\t\t\t\t          )\n\t\t\t\t\t\t      )\n\t\t\t\t\t\t    \u003e\n\t\t\t\t\t\t      0\n\t\t\t\t\t\t  )\n\t\t\t\t\t",
           "format": "table",
           "instant": true,
           "range": false,
@@ -232,7 +232,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sort_desc(topk(10, (max by (silo_name, project_id, project_name) (project_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name!=\"\"}) or label_replace(max by (silo_name, project_id) (project_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=\"\"}), \"project_name\", \"$1\", \"project_id\", \"(.*)\")) \u003e 0))",
+          "expr": "\n\t\t\t\t\tsort_desc(\n\t\t\t\t\t  topk(\n\t\t\t\t\t    10,\n\t\t\t\t\t      (\n\t\t\t\t\t          max by (silo_name, project_id, project_name) (\n\t\t\t\t\t            project_quota:cpu_provisioned{oxide_host=\"$oxide_host\",project_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t          )\n\t\t\t\t\t        or\n\t\t\t\t\t          label_replace(\n\t\t\t\t\t            max by (silo_name, project_id) (\n\t\t\t\t\t              project_quota:cpu_provisioned{oxide_host=\"$oxide_host\",project_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t            ),\n\t\t\t\t\t            \"project_name\",\n\t\t\t\t\t            \"$1\",\n\t\t\t\t\t            \"project_id\",\n\t\t\t\t\t            \"(.*)\"\n\t\t\t\t\t          )\n\t\t\t\t\t      )\n\t\t\t\t\t    \u003e\n\t\t\t\t\t      0\n\t\t\t\t\t  )\n\t\t\t\t\t)\n\t\t\t\t",
           "instant": true,
           "legendFormat": "{{silo_name}} / {{project_name}}",
           "range": false,
@@ -306,7 +306,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) \u003e 0)",
+          "expr": "\n\t\t\t\t\t  (\n\t\t\t\t\t      max by (silo_id, silo_name) (\n\t\t\t\t\t        silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t      )\n\t\t\t\t\t    or\n\t\t\t\t\t      label_replace(\n\t\t\t\t\t        max by (silo_id) (\n\t\t\t\t\t          silo_quota:cpu_provisioned{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t        ),\n\t\t\t\t\t        \"silo_name\",\n\t\t\t\t\t        \"$1\",\n\t\t\t\t\t        \"silo_id\",\n\t\t\t\t\t        \"(.*)\"\n\t\t\t\t\t      )\n\t\t\t\t\t  )\n\t\t\t\t\t/\n\t\t\t\t\t  (\n\t\t\t\t\t      (\n\t\t\t\t\t          max by (silo_id, silo_name) (\n\t\t\t\t\t            silo_quota:cpu_capacity{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t          )\n\t\t\t\t\t        or\n\t\t\t\t\t          label_replace(\n\t\t\t\t\t            max by (silo_id) (\n\t\t\t\t\t              silo_quota:cpu_capacity{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t            ),\n\t\t\t\t\t            \"silo_name\",\n\t\t\t\t\t            \"$1\",\n\t\t\t\t\t            \"silo_id\",\n\t\t\t\t\t            \"(.*)\"\n\t\t\t\t\t          )\n\t\t\t\t\t      )\n\t\t\t\t\t    \u003e\n\t\t\t\t\t      0\n\t\t\t\t\t  )\n\t\t\t\t",
           "legendFormat": "{{silo_name}}",
           "refId": "A"
         }
@@ -350,9 +350,6 @@
             "mode": "palette-classic-by-name"
           },
           "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 0,
             "showPoints": "never"
           }
         },
@@ -403,7 +400,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
+          "expr": "\n\t\t\t\t\t(\n\t\t\t\t\t    max by (silo_id, silo_name) (\n\t\t\t\t\t      silo_quota:memory_capacity{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t    )\n\t\t\t\t\t  or\n\t\t\t\t\t    label_replace(\n\t\t\t\t\t      max by (silo_id) (\n\t\t\t\t\t        silo_quota:memory_capacity{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t      ),\n\t\t\t\t\t      \"silo_name\",\n\t\t\t\t\t      \"$1\",\n\t\t\t\t\t      \"silo_id\",\n\t\t\t\t\t      \"(.*)\"\n\t\t\t\t\t    )\n\t\t\t\t\t)\n\t\t\t\t",
           "format": "table",
           "instant": true,
           "range": false,
@@ -415,7 +412,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
+          "expr": "\n\t\t\t\t\t\t(\n\t\t\t\t\t\t    max by (silo_id, silo_name) (\n\t\t\t\t\t\t      silo_quota:memory_provisioned{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t    )\n\t\t\t\t\t\t  or\n\t\t\t\t\t\t    label_replace(\n\t\t\t\t\t\t      max by (silo_id) (\n\t\t\t\t\t\t        silo_quota:memory_provisioned{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t      ),\n\t\t\t\t\t\t      \"silo_name\",\n\t\t\t\t\t\t      \"$1\",\n\t\t\t\t\t\t      \"silo_id\",\n\t\t\t\t\t\t      \"(.*)\"\n\t\t\t\t\t\t    )\n\t\t\t\t\t\t)\n\t\t\t\t\t",
           "format": "table",
           "instant": true,
           "range": false,
@@ -427,7 +424,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) \u003e 0)",
+          "expr": "\n\t\t\t\t\t\t  (\n\t\t\t\t\t\t      max by (silo_id, silo_name) (\n\t\t\t\t\t\t        silo_quota:memory_provisioned{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t      )\n\t\t\t\t\t\t    or\n\t\t\t\t\t\t      label_replace(\n\t\t\t\t\t\t        max by (silo_id) (\n\t\t\t\t\t\t          silo_quota:memory_provisioned{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t        ),\n\t\t\t\t\t\t        \"silo_name\",\n\t\t\t\t\t\t        \"$1\",\n\t\t\t\t\t\t        \"silo_id\",\n\t\t\t\t\t\t        \"(.*)\"\n\t\t\t\t\t\t      )\n\t\t\t\t\t\t  )\n\t\t\t\t\t\t/\n\t\t\t\t\t\t  (\n\t\t\t\t\t\t      (\n\t\t\t\t\t\t          max by (silo_id, silo_name) (\n\t\t\t\t\t\t            silo_quota:memory_capacity{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t          )\n\t\t\t\t\t\t        or\n\t\t\t\t\t\t          label_replace(\n\t\t\t\t\t\t            max by (silo_id) (\n\t\t\t\t\t\t              silo_quota:memory_capacity{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t            ),\n\t\t\t\t\t\t            \"silo_name\",\n\t\t\t\t\t\t            \"$1\",\n\t\t\t\t\t\t            \"silo_id\",\n\t\t\t\t\t\t            \"(.*)\"\n\t\t\t\t\t\t          )\n\t\t\t\t\t\t      )\n\t\t\t\t\t\t    \u003e\n\t\t\t\t\t\t      0\n\t\t\t\t\t\t  )\n\t\t\t\t\t",
           "format": "table",
           "instant": true,
           "range": false,
@@ -586,7 +583,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sort_desc(topk(10, (max by (silo_name, project_id, project_name) (project_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name!=\"\"}) or label_replace(max by (silo_name, project_id) (project_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=\"\"}), \"project_name\", \"$1\", \"project_id\", \"(.*)\")) \u003e 0))",
+          "expr": "\n\t\t\t\t\tsort_desc(\n\t\t\t\t\t  topk(\n\t\t\t\t\t    10,\n\t\t\t\t\t      (\n\t\t\t\t\t          max by (silo_name, project_id, project_name) (\n\t\t\t\t\t            project_quota:memory_provisioned{oxide_host=\"$oxide_host\",project_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t          )\n\t\t\t\t\t        or\n\t\t\t\t\t          label_replace(\n\t\t\t\t\t            max by (silo_name, project_id) (\n\t\t\t\t\t              project_quota:memory_provisioned{oxide_host=\"$oxide_host\",project_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t            ),\n\t\t\t\t\t            \"project_name\",\n\t\t\t\t\t            \"$1\",\n\t\t\t\t\t            \"project_id\",\n\t\t\t\t\t            \"(.*)\"\n\t\t\t\t\t          )\n\t\t\t\t\t      )\n\t\t\t\t\t    \u003e\n\t\t\t\t\t      0\n\t\t\t\t\t  )\n\t\t\t\t\t)\n\t\t\t\t",
           "instant": true,
           "legendFormat": "{{silo_name}} / {{project_name}}",
           "range": false,
@@ -660,7 +657,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) \u003e 0)",
+          "expr": "\n\t\t\t\t\t  (\n\t\t\t\t\t      max by (silo_id, silo_name) (\n\t\t\t\t\t        silo_quota:memory_provisioned{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t      )\n\t\t\t\t\t    or\n\t\t\t\t\t      label_replace(\n\t\t\t\t\t        max by (silo_id) (\n\t\t\t\t\t          silo_quota:memory_provisioned{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t        ),\n\t\t\t\t\t        \"silo_name\",\n\t\t\t\t\t        \"$1\",\n\t\t\t\t\t        \"silo_id\",\n\t\t\t\t\t        \"(.*)\"\n\t\t\t\t\t      )\n\t\t\t\t\t  )\n\t\t\t\t\t/\n\t\t\t\t\t  (\n\t\t\t\t\t      (\n\t\t\t\t\t          max by (silo_id, silo_name) (\n\t\t\t\t\t            silo_quota:memory_capacity{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t          )\n\t\t\t\t\t        or\n\t\t\t\t\t          label_replace(\n\t\t\t\t\t            max by (silo_id) (\n\t\t\t\t\t              silo_quota:memory_capacity{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t            ),\n\t\t\t\t\t            \"silo_name\",\n\t\t\t\t\t            \"$1\",\n\t\t\t\t\t            \"silo_id\",\n\t\t\t\t\t            \"(.*)\"\n\t\t\t\t\t          )\n\t\t\t\t\t      )\n\t\t\t\t\t    \u003e\n\t\t\t\t\t      0\n\t\t\t\t\t  )\n\t\t\t\t",
           "legendFormat": "{{silo_name}}",
           "refId": "A"
         }
@@ -704,9 +701,6 @@
             "mode": "palette-classic-by-name"
           },
           "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 0,
             "showPoints": "never"
           }
         },
@@ -757,7 +751,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
+          "expr": "\n\t\t\t\t\t(\n\t\t\t\t\t    max by (silo_id, silo_name) (\n\t\t\t\t\t      silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t    )\n\t\t\t\t\t  or\n\t\t\t\t\t    label_replace(\n\t\t\t\t\t      max by (silo_id) (\n\t\t\t\t\t        silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t      ),\n\t\t\t\t\t      \"silo_name\",\n\t\t\t\t\t      \"$1\",\n\t\t\t\t\t      \"silo_id\",\n\t\t\t\t\t      \"(.*)\"\n\t\t\t\t\t    )\n\t\t\t\t\t)\n\t\t\t\t",
           "format": "table",
           "instant": true,
           "range": false,
@@ -769,7 +763,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\"))",
+          "expr": "\n\t\t\t\t\t\t(\n\t\t\t\t\t\t    max by (silo_id, silo_name) (\n\t\t\t\t\t\t      silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t    )\n\t\t\t\t\t\t  or\n\t\t\t\t\t\t    label_replace(\n\t\t\t\t\t\t      max by (silo_id) (\n\t\t\t\t\t\t        silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t      ),\n\t\t\t\t\t\t      \"silo_name\",\n\t\t\t\t\t\t      \"$1\",\n\t\t\t\t\t\t      \"silo_id\",\n\t\t\t\t\t\t      \"(.*)\"\n\t\t\t\t\t\t    )\n\t\t\t\t\t\t)\n\t\t\t\t\t",
           "format": "table",
           "instant": true,
           "range": false,
@@ -781,7 +775,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) \u003e 0)",
+          "expr": "\n\t\t\t\t\t\t  (\n\t\t\t\t\t\t      max by (silo_id, silo_name) (\n\t\t\t\t\t\t        silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t      )\n\t\t\t\t\t\t    or\n\t\t\t\t\t\t      label_replace(\n\t\t\t\t\t\t        max by (silo_id) (\n\t\t\t\t\t\t          silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t        ),\n\t\t\t\t\t\t        \"silo_name\",\n\t\t\t\t\t\t        \"$1\",\n\t\t\t\t\t\t        \"silo_id\",\n\t\t\t\t\t\t        \"(.*)\"\n\t\t\t\t\t\t      )\n\t\t\t\t\t\t  )\n\t\t\t\t\t\t/\n\t\t\t\t\t\t  (\n\t\t\t\t\t\t      (\n\t\t\t\t\t\t          max by (silo_id, silo_name) (\n\t\t\t\t\t\t            silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t          )\n\t\t\t\t\t\t        or\n\t\t\t\t\t\t          label_replace(\n\t\t\t\t\t\t            max by (silo_id) (\n\t\t\t\t\t\t              silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t\t            ),\n\t\t\t\t\t\t            \"silo_name\",\n\t\t\t\t\t\t            \"$1\",\n\t\t\t\t\t\t            \"silo_id\",\n\t\t\t\t\t\t            \"(.*)\"\n\t\t\t\t\t\t          )\n\t\t\t\t\t\t      )\n\t\t\t\t\t\t    \u003e\n\t\t\t\t\t\t      0\n\t\t\t\t\t\t  )\n\t\t\t\t\t",
           "format": "table",
           "instant": true,
           "range": false,
@@ -940,7 +934,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sort_desc(topk(10, (max by (silo_name, project_id, project_name) (project_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name!=\"\"}) or label_replace(max by (silo_name, project_id) (project_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=\"\"}), \"project_name\", \"$1\", \"project_id\", \"(.*)\")) \u003e 0))",
+          "expr": "\n\t\t\t\t\tsort_desc(\n\t\t\t\t\t  topk(\n\t\t\t\t\t    10,\n\t\t\t\t\t      (\n\t\t\t\t\t          max by (silo_name, project_id, project_name) (\n\t\t\t\t\t            project_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\",project_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t          )\n\t\t\t\t\t        or\n\t\t\t\t\t          label_replace(\n\t\t\t\t\t            max by (silo_name, project_id) (\n\t\t\t\t\t              project_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\",project_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t            ),\n\t\t\t\t\t            \"project_name\",\n\t\t\t\t\t            \"$1\",\n\t\t\t\t\t            \"project_id\",\n\t\t\t\t\t            \"(.*)\"\n\t\t\t\t\t          )\n\t\t\t\t\t      )\n\t\t\t\t\t    \u003e\n\t\t\t\t\t      0\n\t\t\t\t\t  )\n\t\t\t\t\t)\n\t\t\t\t",
           "instant": true,
           "legendFormat": "{{silo_name}} / {{project_name}}",
           "range": false,
@@ -1014,7 +1008,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(max by (silo_id, silo_name) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) / ((max by (silo_id, silo_name) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name!=\"\"}) or label_replace(max by (silo_id) (silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", silo_name=\"\"}), \"silo_name\", \"$1\", \"silo_id\", \"(.*)\")) \u003e 0)",
+          "expr": "\n\t\t\t\t\t  (\n\t\t\t\t\t      max by (silo_id, silo_name) (\n\t\t\t\t\t        silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t      )\n\t\t\t\t\t    or\n\t\t\t\t\t      label_replace(\n\t\t\t\t\t        max by (silo_id) (\n\t\t\t\t\t          silo_quota:virtual_storage_provisioned{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t        ),\n\t\t\t\t\t        \"silo_name\",\n\t\t\t\t\t        \"$1\",\n\t\t\t\t\t        \"silo_id\",\n\t\t\t\t\t        \"(.*)\"\n\t\t\t\t\t      )\n\t\t\t\t\t  )\n\t\t\t\t\t/\n\t\t\t\t\t  (\n\t\t\t\t\t      (\n\t\t\t\t\t          max by (silo_id, silo_name) (\n\t\t\t\t\t            silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\",silo_name!=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t          )\n\t\t\t\t\t        or\n\t\t\t\t\t          label_replace(\n\t\t\t\t\t            max by (silo_id) (\n\t\t\t\t\t              silo_quota:virtual_storage_capacity{oxide_host=\"$oxide_host\",silo_name=\"\",silo_name=~\"$silo_name\"}\n\t\t\t\t\t            ),\n\t\t\t\t\t            \"silo_name\",\n\t\t\t\t\t            \"$1\",\n\t\t\t\t\t            \"silo_id\",\n\t\t\t\t\t            \"(.*)\"\n\t\t\t\t\t          )\n\t\t\t\t\t      )\n\t\t\t\t\t    \u003e\n\t\t\t\t\t      0\n\t\t\t\t\t  )\n\t\t\t\t",
           "legendFormat": "{{silo_name}}",
           "refId": "A"
         }
@@ -1058,9 +1052,6 @@
             "mode": "palette-classic-by-name"
           },
           "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 0,
             "showPoints": "never"
           }
         },

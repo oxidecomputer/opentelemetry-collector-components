@@ -25,7 +25,6 @@
   },
   "fiscalYearStartMonth": 0,
   "schemaVersion": 42,
-  "version": 10,
   "panels": [
     {
       "type": "row",
@@ -77,8 +76,7 @@
         },
         "tooltip": {
           "mode": "multi",
-          "sort": "desc",
-          "hideZeros": false
+          "sort": "desc"
         }
       },
       "fieldConfig": {
@@ -95,40 +93,11 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
           "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
             "lineWidth": 2,
             "lineInterpolation": "stepAfter",
             "fillOpacity": 10,
-            "showPoints": "never",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "showPoints": "never"
           }
         },
         "overrides": []
@@ -157,7 +126,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (receiver) (rate(otelcol_receiver_accepted_metric_points_total{receiver=~\"$receiver\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\t\tsum by (receiver) (\n\t\t\t\t\t  rate(otelcol_receiver_accepted_metric_points_total{receiver=~\"$receiver\"}[$__rate_interval])\n\t\t\t\t\t)\n\t\t\t\t",
           "legendFormat": "__auto",
           "refId": "A"
         }
@@ -184,60 +153,12 @@
         },
         "tooltip": {
           "mode": "single",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -252,7 +173,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (receiver) (rate(otelcol_scraper_errored_metric_points_total{receiver=~\"$receiver\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\t\tsum by (receiver) (\n\t\t\t\t\t  rate(otelcol_scraper_errored_metric_points_total{receiver=~\"$receiver\"}[$__rate_interval])\n\t\t\t\t\t)\n\t\t\t\t",
           "legendFormat": "__auto",
           "refId": "A"
         }
@@ -279,60 +200,12 @@
         },
         "tooltip": {
           "mode": "single",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -370,60 +243,56 @@
         },
         "tooltip": {
           "mode": "single",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 30,
+      "targets": [
+        {
+          "editorMode": "code",
+          "expr": "\n\t\t\t\t\tsum by (oxide_host) (\n\t\t\t\t\t  increase(oxide_receiver_scrape_window_truncate_duration_seconds_total[$__rate_interval])\n\t\t\t\t\t)\n\t\t\t\t",
+          "legendFormat": "{{oxide_host}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Window truncation",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 18
+      },
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {}
         },
         "overrides": []
       }
@@ -478,60 +347,12 @@
         },
         "tooltip": {
           "mode": "single",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -573,60 +394,12 @@
         },
         "tooltip": {
           "mode": "single",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -664,60 +437,12 @@
         },
         "tooltip": {
           "mode": "single",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -745,7 +470,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (oxide_host, target_name) (rate(kstat_sampler:samples_dropped_total{oxide_host=~\"$oxide_host\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\t\tsum by (oxide_host, target_name) (\n\t\t\t\t\t  rate(kstat_sampler:samples_dropped_total{oxide_host=~\"$oxide_host\"}[$__rate_interval])\n\t\t\t\t\t)\n\t\t\t\t",
           "legendFormat": "{{oxide_host}} {{target_name}}",
           "refId": "A"
         }
@@ -772,59 +497,13 @@
         },
         "tooltip": {
           "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
           "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 10,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "fillOpacity": 10
           }
         },
         "overrides": []
@@ -840,7 +519,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (oxide_host, reason) (rate(oximeter_collector:failed_collections_total{oxide_host=~\"$oxide_host\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\t\tsum by (oxide_host, reason) (\n\t\t\t\t\t  rate(oximeter_collector:failed_collections_total{oxide_host=~\"$oxide_host\"}[$__rate_interval])\n\t\t\t\t\t)\n\t\t\t\t",
           "legendFormat": "{{oxide_host}} {{reason}}",
           "refId": "A"
         }
@@ -867,59 +546,13 @@
         },
         "tooltip": {
           "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
           "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 10,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "fillOpacity": 10
           }
         },
         "overrides": []
@@ -935,7 +568,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(oximeter_collector:database_queue_depth_bucket{oxide_host=~\"$oxide_host\", collector_sink=\"clickhouse-single\"}[$__rate_interval])))",
+          "expr": "\n\t\t\t\t\thistogram_quantile(\n\t\t\t\t\t  0.95,\n\t\t\t\t\t  sum by (le) (\n\t\t\t\t\t    rate(\n\t\t\t\t\t      oximeter_collector:database_queue_depth_bucket{collector_sink=\"clickhouse-single\",oxide_host=~\"$oxide_host\"}[$__rate_interval]\n\t\t\t\t\t    )\n\t\t\t\t\t  )\n\t\t\t\t\t)\n\t\t\t\t",
           "legendFormat": "p95",
           "refId": "A"
         }
@@ -962,59 +595,13 @@
         },
         "tooltip": {
           "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
           "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 10,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "fillOpacity": 10
           }
         },
         "overrides": []
@@ -1030,7 +617,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (le) (rate(oximeter_collector:database_queue_depth_bucket{oxide_host=~\"$oxide_host\", collector_sink=\"clickhouse-single\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\t\tsum by (le) (\n\t\t\t\t\t  rate(\n\t\t\t\t\t    oximeter_collector:database_queue_depth_bucket{collector_sink=\"clickhouse-single\",oxide_host=~\"$oxide_host\"}[$__rate_interval]\n\t\t\t\t\t  )\n\t\t\t\t\t)\n\t\t\t\t",
           "format": "heatmap",
           "legendFormat": "{{le}}",
           "refId": "A"
@@ -1077,9 +664,7 @@
           "show": true
         },
         "tooltip": {
-          "mode": "single",
-          "yHistogram": false,
-          "showColorScale": false
+          "mode": "single"
         },
         "exemplars": {
           "color": "rgba(255,0,255,0.7)"
@@ -1113,7 +698,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (collector_sink) (rate(oximeter_collector:database_samples_dropped_total{oxide_host=~\"$oxide_host\", collector_sink=\"clickhouse-single\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\t\tsum by (collector_sink) (\n\t\t\t\t\t  rate(\n\t\t\t\t\t    oximeter_collector:database_samples_dropped_total{collector_sink=\"clickhouse-single\",oxide_host=~\"$oxide_host\"}[$__rate_interval]\n\t\t\t\t\t  )\n\t\t\t\t\t)\n\t\t\t\t",
           "legendFormat": "{{collector_sink}}",
           "refId": "A"
         }
@@ -1140,59 +725,13 @@
         },
         "tooltip": {
           "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
           "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 10,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "fillOpacity": 10
           }
         },
         "overrides": []
@@ -1209,7 +748,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "topk(20, sum by (producer_id, producer_port) (rate(oximeter_collector:samples_collected_total{oxide_host=~\"$oxide_host\"}[$__rate_interval])))",
+          "expr": "\n\t\t\t\t\ttopk(\n\t\t\t\t\t  20,\n\t\t\t\t\t  sum by (producer_id, producer_port) (\n\t\t\t\t\t    rate(oximeter_collector:samples_collected_total{oxide_host=~\"$oxide_host\"}[$__rate_interval])\n\t\t\t\t\t  )\n\t\t\t\t\t)\n\t\t\t\t",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -1261,26 +800,13 @@
         ],
         "footer": {
           "show": false,
-          "reducer": null,
+          "reducer": [],
           "countRows": false
         },
         "cellHeight": "sm"
       },
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
           "color": {
             "mode": "thresholds"
           },
@@ -1306,7 +832,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (oxide_host, hostname) (increase(kstat_sampler:expired_targets_total{oxide_host=~\"$oxide_host\"}[$__rate_interval]))",
+          "expr": "\n\t\t\t\t\tsum by (oxide_host, hostname) (\n\t\t\t\t\t  increase(kstat_sampler:expired_targets_total{oxide_host=~\"$oxide_host\"}[$__rate_interval])\n\t\t\t\t\t)\n\t\t\t\t",
           "legendFormat": "{{oxide_host}} {{hostname}}",
           "refId": "A"
         }
@@ -1333,60 +859,16 @@
         },
         "tooltip": {
           "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
         "defaults": {
           "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
           "custom": {
             "drawStyle": "bars",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
             "fillOpacity": 50,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": true,
-            "axisBorderShow": false
+            "spanNulls": true
           }
         },
         "overrides": []
@@ -1412,7 +894,7 @@
         {
           "editorMode": "code",
           "exemplar": false,
-          "expr": "topk(20, count by (__name__, oxide_host) ({__name__=~\".+\", oxide_host=~\"$oxide_host\"}))",
+          "expr": "topk(20, count by (__name__, oxide_host) ({__name__=~\".+\",oxide_host=~\"$oxide_host\"}))",
           "format": "table",
           "instant": true,
           "legendFormat": "{{__name__}} {{oxide_host}}",
@@ -1452,26 +934,13 @@
         "showTypeIcons": false,
         "footer": {
           "show": false,
-          "reducer": null,
+          "reducer": [],
           "countRows": false
         },
         "cellHeight": "sm"
       },
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
           "color": {
             "mode": "thresholds"
           },
@@ -1537,8 +1006,7 @@
         },
         "tooltip": {
           "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
@@ -1553,41 +1021,8 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
           "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "axisLabel": "cores",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "axisLabel": "cores"
           }
         },
         "overrides": []
@@ -1630,8 +1065,7 @@
         },
         "tooltip": {
           "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
@@ -1646,41 +1080,7 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -1722,8 +1122,7 @@
         },
         "tooltip": {
           "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
@@ -1738,41 +1137,7 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -1814,8 +1179,7 @@
         },
         "tooltip": {
           "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
@@ -1830,133 +1194,7 @@
               }
             ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 30,
-      "targets": [
-        {
-          "editorMode": "code",
-          "expr": "sum by (oxide_host) (increase(oxide_receiver_scrape_window_truncate_duration_seconds_total[$__rate_interval]))",
-          "legendFormat": "{{oxide_host}}",
-          "refId": "A"
-        }
-      ],
-      "title": "Window truncation",
-      "transparent": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 18
-      },
-      "repeatDirection": "h",
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }

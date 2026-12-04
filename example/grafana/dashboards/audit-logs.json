@@ -25,7 +25,6 @@
   },
   "fiscalYearStartMonth": 0,
   "schemaVersion": 42,
-  "version": 1,
   "panels": [
     {
       "type": "timeseries",
@@ -67,8 +66,7 @@
         },
         "tooltip": {
           "mode": "single",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
@@ -89,35 +87,8 @@
           },
           "custom": {
             "drawStyle": "bars",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
             "fillOpacity": 50,
-            "showPoints": "never",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
+            "showPoints": "never"
           }
         },
         "overrides": []
@@ -203,60 +174,12 @@
         },
         "tooltip": {
           "mode": "single",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }
@@ -301,60 +224,12 @@
         },
         "tooltip": {
           "mode": "single",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       },
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": 0,
-                "color": "green"
-              },
-              {
-                "value": 80,
-                "color": "red"
-              }
-            ]
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "gradientMode": "none",
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "lineWidth": 1,
-            "lineInterpolation": "linear",
-            "fillOpacity": 0,
-            "showPoints": "auto",
-            "pointSize": 5,
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "legend": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "spanNulls": false,
-            "axisBorderShow": false
-          }
+          "custom": {}
         },
         "overrides": []
       }

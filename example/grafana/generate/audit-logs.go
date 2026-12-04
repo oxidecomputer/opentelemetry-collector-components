@@ -15,9 +15,17 @@ func AuditLogs() *dashboard.DashboardBuilder {
 		Uid("audit-logs").
 		Title("Audit logs").
 		Editable().
-		Tooltip(0).
-		Timepicker(dashboard.NewTimePickerBuilder()).
-		Version(1).
+		Timepicker(dashboard.NewTimePickerBuilder().
+			RefreshIntervals([]string{"5s",
+				"10s",
+				"30s",
+				"1m",
+				"5m",
+				"15m",
+				"30m",
+				"1h",
+				"2h",
+				"1d"})).
 		Variables([]cog.Builder[dashboard.VariableModel]{dashboard.NewDatasourceVariableBuilder("datasource").
 			Name("datasource").
 			Type("loki").
@@ -25,7 +33,7 @@ func AuditLogs() *dashboard.DashboardBuilder {
 			dashboard.NewQueryVariableBuilder("oxide_host").
 				Name("oxide_host").
 				Label("Host").
-				Query(dashboard.StringOrMap{Map: map[string]interface{}{"type": 1, "label": "oxide_host", "stream": "{service_name=\"oxide\"}"}}).
+				Query(dashboard.StringOrMap{Map: map[string]interface{}{"label": "oxide_host", "stream": "{service_name=\"oxide\"}", "type": 1}}).
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}).
 				Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("")}}).
 				Refresh(2).
@@ -63,7 +71,7 @@ func AuditLogs() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(4).
 			Targets([]cog.Builder[variants.Dataquery]{loki.NewDataqueryBuilder().
-				Expr("sum(count_over_time({service_name=\"oxide\", oxide_host=\"$oxide_host\", operation_id=~\"$operation_id\", actor_silo_user_id=~\"$actor_silo_user_id\"} | json [$__auto]))").
+				Expr(`sum(count_over_time({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} | json [$__auto]))`).
 				LegendFormat("total").
 				EditorMode("code").
 				Instant(false).
@@ -72,9 +80,9 @@ func AuditLogs() *dashboard.DashboardBuilder {
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")})}).
 			Title("Log volume").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}).
-			GridPos(dashboard.GridPos{H: 8, W: 24, X: 0, Y: 0}).
 			Height(8).
 			Span(24).
+			RepeatDirection("h").
 			Interval("1m").
 			Min(0).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
@@ -89,47 +97,23 @@ func AuditLogs() *dashboard.DashboardBuilder {
 				ShowLegend(false)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("single").
-				Sort("none").
-				HideZeros(false)).
+				Sort("none")).
 			DrawStyle("bars").
-			GradientMode("none").
-			ThresholdsStyle(common.NewGraphThresholdsStyleConfigBuilder().
-				Mode("off")).
-			LineWidth(1).
-			LineInterpolation("linear").
 			FillOpacity(50).
-			ShowPoints("never").
-			PointSize(5).
-			AxisPlacement("auto").
-			AxisColorMode("text").
-			ScaleDistribution(common.NewScaleDistributionConfigBuilder().
-				Type("linear")).
-			AxisCenteredZero(false).
-			BarAlignment(0).
-			BarWidthFactor(0.6).
-			Stacking(common.NewStackingConfigBuilder().
-				Mode("none").
-				Group("A")).
-			HideFrom(common.NewHideSeriesConfigBuilder().
-				Tooltip(false).
-				Legend(false).
-				Viz(false)).
-			InsertNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			SpanNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			AxisBorderShow(false)).
+			ShowPoints("never")).
 		WithPanel(logs.NewPanelBuilder().
 			Id(1).
 			Targets([]cog.Builder[variants.Dataquery]{loki.NewDataqueryBuilder().
-				Expr("{service_name=\"oxide\", oxide_host=\"$oxide_host\", operation_id=~\"$operation_id\", actor_silo_user_id=~\"$actor_silo_user_id\"} | json").
+				Expr(`{service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} | json`).
 				EditorMode("code").
 				RefId("A").
 				QueryType("range").
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")})}).
 			Title("Audit logs").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}).
-			GridPos(dashboard.GridPos{H: 8, W: 24, X: 0, Y: 8}).
 			Height(8).
 			Span(24).
+			RepeatDirection("h").
 			ShowLabels(false).
 			ShowCommonLabels(false).
 			ShowTime(true).
@@ -142,7 +126,7 @@ func AuditLogs() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(2).
 			Targets([]cog.Builder[variants.Dataquery]{loki.NewDataqueryBuilder().
-				Expr("sum by (operation_id) (count_over_time({service_name=\"oxide\", oxide_host=\"$oxide_host\", operation_id=~\"$operation_id\", actor_silo_user_id=~\"$actor_silo_user_id\"} | json [$__auto]))").
+				Expr(`sum by (operation_id) (count_over_time({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} | json [$__auto]))`).
 				LegendFormat("{{operation_id}}").
 				EditorMode("code").
 				Instant(false).
@@ -151,53 +135,20 @@ func AuditLogs() *dashboard.DashboardBuilder {
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")})}).
 			Title("Log volume by operation").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}).
-			GridPos(dashboard.GridPos{H: 8, W: 12, X: 0, Y: 16}).
 			Height(8).
+			RepeatDirection("h").
 			Interval("1m").
-			Thresholds(dashboard.NewThresholdsConfigBuilder().
-				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Value: cog.ToPtr[float64](0), Color: "green"},
-					dashboard.Threshold{Value: cog.ToPtr[float64](80), Color: "red"}})).
-			ColorScheme(dashboard.NewFieldColorBuilder().
-				Mode("palette-classic")).
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("single").
-				Sort("none").
-				HideZeros(false)).
-			DrawStyle("line").
-			GradientMode("none").
-			ThresholdsStyle(common.NewGraphThresholdsStyleConfigBuilder().
-				Mode("off")).
-			LineWidth(1).
-			LineInterpolation("linear").
-			FillOpacity(0).
-			ShowPoints("auto").
-			PointSize(5).
-			AxisPlacement("auto").
-			AxisColorMode("text").
-			ScaleDistribution(common.NewScaleDistributionConfigBuilder().
-				Type("linear")).
-			AxisCenteredZero(false).
-			BarAlignment(0).
-			BarWidthFactor(0.6).
-			Stacking(common.NewStackingConfigBuilder().
-				Mode("none").
-				Group("A")).
-			HideFrom(common.NewHideSeriesConfigBuilder().
-				Tooltip(false).
-				Legend(false).
-				Viz(false)).
-			InsertNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			SpanNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			AxisBorderShow(false)).
+				Sort("none"))).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(3).
 			Targets([]cog.Builder[variants.Dataquery]{loki.NewDataqueryBuilder().
-				Expr("sum by (actor_silo_user_id) (count_over_time({service_name=\"oxide\", oxide_host=\"$oxide_host\", operation_id=~\"$operation_id\", actor_silo_user_id=~\"$actor_silo_user_id\"} [$__auto]))").
+				Expr(`sum by (actor_silo_user_id) (count_over_time({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} [$__auto]))`).
 				LegendFormat("{{actor_silo_user_id}}").
 				EditorMode("code").
 				Instant(false).
@@ -206,47 +157,14 @@ func AuditLogs() *dashboard.DashboardBuilder {
 				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")})}).
 			Title("Log volume by user").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}).
-			GridPos(dashboard.GridPos{H: 8, W: 12, X: 12, Y: 16}).
 			Height(8).
+			RepeatDirection("h").
 			Interval("1m").
-			Thresholds(dashboard.NewThresholdsConfigBuilder().
-				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Value: cog.ToPtr[float64](0), Color: "green"},
-					dashboard.Threshold{Value: cog.ToPtr[float64](80), Color: "red"}})).
-			ColorScheme(dashboard.NewFieldColorBuilder().
-				Mode("palette-classic")).
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("single").
-				Sort("none").
-				HideZeros(false)).
-			DrawStyle("line").
-			GradientMode("none").
-			ThresholdsStyle(common.NewGraphThresholdsStyleConfigBuilder().
-				Mode("off")).
-			LineWidth(1).
-			LineInterpolation("linear").
-			FillOpacity(0).
-			ShowPoints("auto").
-			PointSize(5).
-			AxisPlacement("auto").
-			AxisColorMode("text").
-			ScaleDistribution(common.NewScaleDistributionConfigBuilder().
-				Type("linear")).
-			AxisCenteredZero(false).
-			BarAlignment(0).
-			BarWidthFactor(0.6).
-			Stacking(common.NewStackingConfigBuilder().
-				Mode("none").
-				Group("A")).
-			HideFrom(common.NewHideSeriesConfigBuilder().
-				Tooltip(false).
-				Legend(false).
-				Viz(false)).
-			InsertNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			SpanNulls(common.BoolOrFloat64{Bool: cog.ToPtr[bool](false)}).
-			AxisBorderShow(false))
+				Sort("none")))
 }
