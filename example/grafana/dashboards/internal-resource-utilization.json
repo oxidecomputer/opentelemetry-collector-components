@@ -1,11 +1,35 @@
 {
+  "uid": "internal-resource-utilization",
+  "title": "Internal resource utilization",
+  "timezone": "browser",
   "editable": true,
   "graphTooltip": 0,
-  "id": null,
-  "links": [],
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false,
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "1d"
+    ]
+  },
+  "fiscalYearStartMonth": 0,
+  "schemaVersion": 42,
   "panels": [
     {
+      "type": "row",
       "collapsed": false,
+      "title": "Sled utilization",
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -13,68 +37,28 @@
         "y": 0
       },
       "id": 5,
-      "title": "Sled utilization",
-      "type": "row"
+      "panels": []
     },
     {
+      "type": "timeseries",
+      "id": 1,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "\n\t\t\t\t\t  1\n\t\t\t\t\t-\n\t\t\t\t\t    sum by (sled_serial) (\n\t\t\t\t\t      rate(\n\t\t\t\t\t        sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=\"idle\"}[$__rate_interval]\n\t\t\t\t\t      )\n\t\t\t\t\t    )\n\t\t\t\t\t  /\n\t\t\t\t\t    sum by (sled_serial) (\n\t\t\t\t\t      rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}[$__rate_interval])\n\t\t\t\t\t    )\n\t\t\t\t",
+          "legendFormat": "{{sled_serial}}",
+          "refId": "A"
+        }
+      ],
+      "title": "CPU utilization by sled",
+      "transparent": false,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "showValues": false,
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "unit": "percentunit",
-          "min": 0,
-          "max": 1,
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
       },
       "gridPos": {
         "h": 8,
@@ -82,20 +66,42 @@
         "x": 0,
         "y": 1
       },
-      "id": 1,
+      "repeatDirection": "h",
       "options": {
         "legend": {
-          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "calcs": []
         },
         "tooltip": {
-          "hideZeros": true,
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": true
         }
       },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "custom": {}
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 2,
       "targets": [
         {
           "datasource": {
@@ -103,74 +109,16 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "1 - sum by (sled_serial) (rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=\"idle\"}[$__rate_interval])) / sum by (sled_serial) (rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}[$__rate_interval]))",
-          "legendFormat": "{{sled_serial}}",
-          "range": true,
+          "expr": "\n\t\t\t\t\t  1\n\t\t\t\t\t-\n\t\t\t\t\t    sum by (sled_serial, cpu_id) (\n\t\t\t\t\t      rate(\n\t\t\t\t\t        sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=\"idle\"}[$__rate_interval]\n\t\t\t\t\t      )\n\t\t\t\t\t    )\n\t\t\t\t\t  /\n\t\t\t\t\t    sum by (sled_serial, cpu_id) (\n\t\t\t\t\t      rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}[$__rate_interval])\n\t\t\t\t\t    )\n\t\t\t\t",
+          "legendFormat": "{{sled_serial}} cpu {{cpu_id}}",
           "refId": "A"
         }
       ],
-      "title": "CPU utilization by sled",
-      "type": "timeseries"
-    },
-    {
+      "title": "CPU utilization by sled and CPU",
+      "transparent": false,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "showValues": false,
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "unit": "percentunit",
-          "min": 0,
-          "max": 1,
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
       },
       "gridPos": {
         "h": 8,
@@ -178,38 +126,43 @@
         "x": 0,
         "y": 9
       },
-      "id": 2,
+      "repeatDirection": "h",
       "options": {
         "legend": {
-          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "calcs": []
         },
         "tooltip": {
-          "hideZeros": true,
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": true
         }
       },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
           },
-          "editorMode": "code",
-          "expr": "1 - sum by (sled_serial, cpu_id) (rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=\"idle\"}[$__rate_interval])) / sum by (sled_serial, cpu_id) (rate(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}[$__rate_interval]))",
-          "legendFormat": "{{sled_serial}} cpu {{cpu_id}}",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "CPU utilization by sled and CPU",
-      "type": "timeseries"
+          "custom": {}
+        },
+        "overrides": []
+      }
     },
     {
+      "type": "row",
       "collapsed": false,
+      "title": "Zone utilization",
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -217,87 +170,11 @@
         "y": 17
       },
       "id": 6,
-      "title": "Zone utilization",
-      "type": "row"
+      "panels": []
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic-by-name"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "showValues": false,
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "unit": "suffix:cores",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 18
-      },
+      "type": "timeseries",
       "id": 3,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "hideZeros": true,
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
       "targets": [
         {
           "datasource": {
@@ -305,72 +182,77 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (zone_type) (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_type!=\"\",state=~\"sys|user\"}[$__rate_interval])) / 1e9",
+          "expr": "\n\t\t\t\t\t  sum by (zone_type) (\n\t\t\t\t\t    rate(\n\t\t\t\t\t      zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\",zone_type!=\"\"}[$__rate_interval]\n\t\t\t\t\t    )\n\t\t\t\t\t  )\n\t\t\t\t\t/\n\t\t\t\t\t  1000000000\n\t\t\t\t",
           "legendFormat": "{{zone_type}}",
-          "range": true,
           "refId": "A"
         }
       ],
       "title": "Zone CPU usage by zone type",
-      "type": "timeseries"
-    },
-    {
+      "transparent": false,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 18
+      },
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": true
+        }
+      },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "palette-classic-by-name"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "showValues": false,
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
           "unit": "suffix:cores",
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": null
+                "value": null,
+                "color": "green"
               }
             ]
-          }
+          },
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {}
         },
         "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 4,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "\n\t\t\t\t\t  topk(\n\t\t\t\t\t    20,\n\t\t\t\t\t    sum by (zone_name) (\n\t\t\t\t\t      rate(\n\t\t\t\t\t        zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\"}[$__rate_interval]\n\t\t\t\t\t      )\n\t\t\t\t\t    )\n\t\t\t\t\t  )\n\t\t\t\t\t/\n\t\t\t\t\t  1000000000\n\t\t\t\t",
+          "legendFormat": "{{zone_name}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Top zone CPU usage by zone name",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -378,20 +260,43 @@
         "x": 12,
         "y": 18
       },
-      "id": 4,
+      "repeatDirection": "h",
       "options": {
         "legend": {
-          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "calcs": []
         },
         "tooltip": {
-          "hideZeros": true,
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": true
         }
       },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:cores",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {}
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 13,
       "targets": [
         {
           "datasource": {
@@ -399,73 +304,26 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "topk(20, sum by (zone_name) (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\"}[$__rate_interval]))) / 1e9",
-          "legendFormat": "{{zone_name}}",
-          "range": true,
+          "expr": "\n\t\t\t\t\t  sum(\n\t\t\t\t\t    rate(\n\t\t\t\t\t      zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\",zone_type!=\"propolis-server\"}[$__rate_interval]\n\t\t\t\t\t    )\n\t\t\t\t\t  )\n\t\t\t\t\t/\n\t\t\t\t\t  1000000000\n\t\t\t\t",
+          "legendFormat": "control plane",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "\n\t\t\t\t\t\t  sum(\n\t\t\t\t\t\t    rate(\n\t\t\t\t\t\t      zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\",zone_type=\"propolis-server\"}[$__rate_interval]\n\t\t\t\t\t\t    )\n\t\t\t\t\t\t  )\n\t\t\t\t\t\t/\n\t\t\t\t\t\t  1000000000\n\t\t\t\t\t",
+          "legendFormat": "user instances",
+          "refId": "B"
         }
       ],
-      "title": "Top zone CPU usage by zone name",
-      "type": "timeseries"
-    },
-    {
+      "title": "Control plane vs instance CPU",
+      "transparent": false,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic-by-name"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 35,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "showValues": false,
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "normal"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "min": 0,
-          "unit": "suffix:cores",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
       },
       "gridPos": {
         "h": 8,
@@ -473,20 +331,49 @@
         "x": 0,
         "y": 26
       },
-      "id": 13,
+      "repeatDirection": "h",
       "options": {
         "legend": {
-          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "calcs": []
         },
         "tooltip": {
-          "hideZeros": true,
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": true
         }
       },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:cores",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "fillOpacity": 35,
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 12,
       "targets": [
         {
           "datasource": {
@@ -494,9 +381,8 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_type!=\"propolis-server\",state=~\"sys|user\"}[$__rate_interval])) / 1e9",
-          "legendFormat": "control plane",
-          "range": true,
+          "expr": "\n\t\t\t\t\t  sum by (zone_type) (\n\t\t\t\t\t    rate(\n\t\t\t\t\t      zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\",zone_name=~\"oxz_.*\",zone_type!=\"\",zone_type!=\"propolis-server\"}[$__rate_interval]\n\t\t\t\t\t    )\n\t\t\t\t\t  )\n\t\t\t\t\t/\n\t\t\t\t\t  1000000000\n\t\t\t\t",
+          "legendFormat": "{{zone_type}}",
           "refId": "A"
         },
         {
@@ -505,73 +391,26 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_type=\"propolis-server\",state=~\"sys|user\"}[$__rate_interval])) / 1e9",
-          "legendFormat": "user instances",
-          "range": true,
+          "expr": "\n\t\t\t\t\t\t  sum(\n\t\t\t\t\t\t    rate(\n\t\t\t\t\t\t      zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\",zone_name=\"oxz_switch\"}[$__rate_interval]\n\t\t\t\t\t\t    )\n\t\t\t\t\t\t  )\n\t\t\t\t\t\t/\n\t\t\t\t\t\t  1000000000\n\t\t\t\t\t",
+          "legendFormat": "switch",
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "\n\t\t\t\t\t\t  sum(\n\t\t\t\t\t\t    rate(\n\t\t\t\t\t\t      zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",state=~\"sys|user\",zone_name=\"global\"}[$__rate_interval]\n\t\t\t\t\t\t    )\n\t\t\t\t\t\t  )\n\t\t\t\t\t\t/\n\t\t\t\t\t\t  1000000000\n\t\t\t\t\t",
+          "legendFormat": "global",
+          "refId": "C"
         }
       ],
-      "title": "Control plane vs instance CPU",
-      "type": "timeseries"
-    },
-    {
+      "title": "Control plane CPU by zone type",
+      "transparent": false,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic-by-name"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 35,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "showValues": false,
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "normal"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "min": 0,
-          "unit": "suffix:cores",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
       },
       "gridPos": {
         "h": 8,
@@ -579,60 +418,50 @@
         "x": 12,
         "y": 26
       },
-      "id": 12,
+      "repeatDirection": "h",
       "options": {
         "legend": {
-          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "calcs": []
         },
         "tooltip": {
-          "hideZeros": true,
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": true
         }
       },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:cores",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
           },
-          "editorMode": "code",
-          "expr": "sum by (zone_type) (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_name=~\"oxz_.*\",zone_type!=\"propolis-server\",zone_type!=\"\",state=~\"sys|user\"}[$__rate_interval])) / 1e9",
-          "legendFormat": "{{zone_type}}",
-          "range": true,
-          "refId": "A"
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "fillOpacity": 35,
+            "stacking": {
+              "mode": "normal"
+            }
+          }
         },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_name=\"oxz_switch\",state=~\"sys|user\"}[$__rate_interval])) / 1e9",
-          "legendFormat": "switch",
-          "range": true,
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum (rate(zone:cpu_nsec_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",zone_name=\"global\",state=~\"sys|user\"}[$__rate_interval])) / 1e9",
-          "legendFormat": "global",
-          "range": true,
-          "refId": "C"
-        }
-      ],
-      "title": "Control plane CPU by zone type",
-      "type": "timeseries"
+        "overrides": []
+      }
     },
     {
+      "type": "row",
       "collapsed": false,
+      "title": "Storage utilization",
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -640,63 +469,11 @@
         "y": 34
       },
       "id": 7,
-      "title": "Storage utilization",
-      "type": "row"
+      "panels": []
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "continuous-GrYlRd"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "unit": "percentunit",
-          "min": 0,
-          "max": 1
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 10,
-        "w": 12,
-        "x": 0,
-        "y": 35
-      },
+      "type": "bargauge",
       "id": 8,
-      "options": {
-        "displayMode": "basic",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showUnfilled": true,
-        "valueMode": "text",
-        "namePlacement": "auto",
-        "sizing": "auto",
-        "minVizHeight": 16,
-        "minVizWidth": 8,
-        "text": {
-          "valueSize": 14,
-          "titleSize": 14
-        }
-      },
       "targets": [
         {
           "datasource": {
@@ -704,41 +481,96 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sort_desc(sum by (sled_serial) (zfs_pool:bytes_allocated{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}) / sum by (sled_serial) (zfs_pool:bytes_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}))",
-          "legendFormat": "{{sled_serial}}",
+          "expr": "\n\t\t\t\t\tsort_desc(\n\t\t\t\t\t    sum by (sled_serial) (\n\t\t\t\t\t      zfs_pool:bytes_allocated{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}\n\t\t\t\t\t    )\n\t\t\t\t\t  /\n\t\t\t\t\t    sum by (sled_serial) (zfs_pool:bytes_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"})\n\t\t\t\t\t)\n\t\t\t\t",
           "instant": true,
+          "legendFormat": "{{sled_serial}}",
           "range": false,
           "refId": "A"
         }
       ],
       "title": "Pool allocated % by sled",
-      "type": "bargauge"
-    },
-    {
+      "transparent": false,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 35
+      },
+      "repeatDirection": "h",
+      "options": {
+        "displayMode": "basic",
+        "valueMode": "text",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "legend": {
+          "displayMode": "",
+          "placement": "",
+          "showLegend": false,
+          "calcs": []
+        },
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "text": {
+          "titleSize": 14,
+          "valueSize": 14
+        },
+        "maxVizHeight": 0,
+        "orientation": "horizontal"
+      },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "continuous-GrYlRd"
-          },
-          "mappings": [],
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": null
+                "value": null,
+                "color": "green"
               }
             ]
           },
-          "unit": "percentunit",
-          "min": 0,
-          "max": 1
+          "color": {
+            "mode": "continuous-GrYlRd"
+          }
         },
         "overrides": []
+      }
+    },
+    {
+      "type": "bargauge",
+      "id": 9,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "\n\t\t\t\t\tsort_desc(\n\t\t\t\t\t  topk(\n\t\t\t\t\t    15,\n\t\t\t\t\t      zfs_pool:bytes_allocated{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}\n\t\t\t\t\t    /\n\t\t\t\t\t      zfs_pool:bytes_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}\n\t\t\t\t\t  )\n\t\t\t\t\t)\n\t\t\t\t",
+          "instant": true,
+          "legendFormat": "{{pool_name}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Top pools by allocated %",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 10,
@@ -746,28 +578,58 @@
         "x": 12,
         "y": 35
       },
-      "id": 9,
+      "repeatDirection": "h",
       "options": {
         "displayMode": "basic",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showUnfilled": true,
         "valueMode": "text",
         "namePlacement": "auto",
+        "showUnfilled": true,
         "sizing": "auto",
-        "minVizHeight": 16,
         "minVizWidth": 8,
+        "minVizHeight": 16,
+        "legend": {
+          "displayMode": "",
+          "placement": "",
+          "showLegend": false,
+          "calcs": []
+        },
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
         "text": {
-          "valueSize": 14,
-          "titleSize": 14
-        }
+          "titleSize": 14,
+          "valueSize": 14
+        },
+        "maxVizHeight": 0,
+        "orientation": "horizontal"
       },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "continuous-GrYlRd"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "bargauge",
+      "id": 10,
       "targets": [
         {
           "datasource": {
@@ -775,39 +637,18 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sort_desc(topk(15, zfs_pool:bytes_allocated{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"} / zfs_pool:bytes_total{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}))",
-          "legendFormat": "{{pool_name}}",
+          "expr": "\n\t\t\t\t\tsort_desc(\n\t\t\t\t\t  topk(\n\t\t\t\t\t    15,\n\t\t\t\t\t    sum by (dataset_kind) (\n\t\t\t\t\t      zfs_dataset:bytes_used{dataset_kind!=\"\",oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}\n\t\t\t\t\t    )\n\t\t\t\t\t  )\n\t\t\t\t\t)\n\t\t\t\t",
           "instant": true,
+          "legendFormat": "{{dataset_kind}}",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Top pools by allocated %",
-      "type": "bargauge"
-    },
-    {
+      "title": "Dataset usage by kind",
+      "transparent": false,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "continuous-GrYlRd"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "unit": "bytes"
-        },
-        "overrides": []
       },
       "gridPos": {
         "h": 10,
@@ -815,28 +656,56 @@
         "x": 0,
         "y": 45
       },
-      "id": 10,
+      "repeatDirection": "h",
       "options": {
         "displayMode": "basic",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showUnfilled": false,
         "valueMode": "text",
         "namePlacement": "auto",
+        "showUnfilled": false,
         "sizing": "auto",
-        "minVizHeight": 16,
         "minVizWidth": 8,
+        "minVizHeight": 16,
+        "legend": {
+          "displayMode": "",
+          "placement": "",
+          "showLegend": false,
+          "calcs": []
+        },
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
         "text": {
-          "valueSize": 14,
-          "titleSize": 14
-        }
+          "titleSize": 14,
+          "valueSize": 14
+        },
+        "maxVizHeight": 0,
+        "orientation": "horizontal"
       },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "continuous-GrYlRd"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "bargauge",
+      "id": 11,
       "targets": [
         {
           "datasource": {
@@ -844,39 +713,18 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sort_desc(topk(15, sum by (dataset_kind) (zfs_dataset:bytes_used{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",dataset_kind!=\"\"})))",
-          "legendFormat": "{{dataset_kind}}",
+          "expr": "\n\t\t\t\t\tsort_desc(\n\t\t\t\t\t  topk(\n\t\t\t\t\t    15,\n\t\t\t\t\t    zfs_dataset:bytes_used{dataset_kind!=\"\",oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\"}\n\t\t\t\t\t  )\n\t\t\t\t\t)\n\t\t\t\t",
           "instant": true,
+          "legendFormat": "{{dataset_name}}",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Dataset usage by kind",
-      "type": "bargauge"
-    },
-    {
+      "title": "Top datasets by usage",
+      "transparent": false,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "continuous-GrYlRd"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "unit": "bytes"
-        },
-        "overrides": []
       },
       "gridPos": {
         "h": 10,
@@ -884,102 +732,112 @@
         "x": 12,
         "y": 45
       },
-      "id": 11,
+      "repeatDirection": "h",
       "options": {
         "displayMode": "basic",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showUnfilled": false,
         "valueMode": "text",
         "namePlacement": "auto",
+        "showUnfilled": false,
         "sizing": "auto",
-        "minVizHeight": 16,
         "minVizWidth": 8,
+        "minVizHeight": 16,
+        "legend": {
+          "displayMode": "",
+          "placement": "",
+          "showLegend": false,
+          "calcs": []
+        },
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
         "text": {
-          "valueSize": 14,
-          "titleSize": 14
-        }
+          "titleSize": 14,
+          "valueSize": 14
+        },
+        "maxVizHeight": 0,
+        "orientation": "horizontal"
       },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
           },
-          "editorMode": "code",
-          "expr": "sort_desc(topk(15, zfs_dataset:bytes_used{oxide_host=\"$oxide_host\",sled_serial=~\"$sled_serial\",dataset_kind!=\"\"}))",
-          "legendFormat": "{{dataset_name}}",
-          "instant": true,
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "title": "Top datasets by usage",
-      "type": "bargauge"
+          "color": {
+            "mode": "continuous-GrYlRd"
+          }
+        },
+        "overrides": []
+      }
     }
   ],
-  "schemaVersion": 42,
   "templating": {
     "list": [
       {
-        "current": {
-          "text": "",
-          "value": ""
+        "type": "query",
+        "name": "oxide_host",
+        "skipUrlSync": false,
+        "query": {
+          "qryType": 1,
+          "query": "label_values(oxide_host)"
         },
         "datasource": {
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values(oxide_host)",
-        "multi": false,
-        "name": "oxide_host",
-        "query": {
-          "qryType": 1,
-          "query": "label_values(oxide_host)"
+        "current": {
+          "text": "",
+          "value": ""
         },
+        "multi": false,
+        "allowCustomValue": true,
         "refresh": 2,
         "sort": 1,
-        "type": "query"
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "definition": "label_values(oxide_host)"
       },
       {
-        "allValue": ".*",
+        "type": "query",
+        "name": "sled_serial",
+        "label": "Sled",
+        "skipUrlSync": false,
+        "query": {
+          "qryType": 1,
+          "query": "label_values(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\"}, sled_serial)"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
         "current": {
           "selected": true,
           "text": "All",
           "value": "$__all"
         },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "prometheus"
-        },
-        "definition": "label_values(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\"}, sled_serial)",
-        "includeAll": true,
         "multi": true,
-        "name": "sled_serial",
-        "label": "Sled",
-        "query": {
-          "qryType": 1,
-          "query": "label_values(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\"}, sled_serial)"
-        },
+        "allowCustomValue": true,
         "refresh": 2,
-        "regex": "",
         "sort": 1,
-        "type": "query"
+        "includeAll": true,
+        "allValue": ".*",
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "definition": "label_values(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\"}, sled_serial)"
       }
     ]
   },
-  "time": {
-    "from": "now-1h",
-    "to": "now"
-  },
-  "timepicker": {},
-  "timezone": "browser",
-  "title": "Internal resource utilization",
-  "uid": "internal-resource-util"
+  "annotations": {}
 }
