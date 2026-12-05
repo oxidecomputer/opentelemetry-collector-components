@@ -17,9 +17,10 @@ func main() {
 	all := map[string]*dashboard.DashboardBuilder{
 		"audit-logs":                    AuditLogs(),
 		"collection-pipeline-health":    CollectionPipelineHealth(),
+		"hardware-capacity-utilization": HardwareCapacityUtilization(),
 		"http-metrics":                  HttpMetrics(),
 		"internal-resource-utilization": InternalResourceUtilization(),
-		"quota-utilization":             QuotaUtilization(),
+		"quota-capacity-utilization":    QuotaCapacityUtilization(),
 		"resource-utilization":          ResourceUtilization(),
 	}
 	for name, builder := range all {

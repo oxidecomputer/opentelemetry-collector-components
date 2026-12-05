@@ -1,0 +1,1414 @@
+{
+  "uid": "hardware-capacity-utilization",
+  "title": "Hardware capacity utilization",
+  "tags": [
+    "capacity"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "fiscalYearStartMonth": 0,
+  "schemaVersion": 42,
+  "panels": [
+    {
+      "type": "row",
+      "collapsed": false,
+      "title": "Quota vs. capacity",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "id": 2,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum(max by (sled_id) (sled_utilization:hardware_threads_capacity{oxide_host=\"$oxide_host\", sled_provision_policy=\"provisionable\"}))",
+          "instant": true,
+          "legendFormat": "Hardware capacity",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum(max by (silo_id) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\"}))",
+          "instant": true,
+          "legendFormat": "Silo quota capacity",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(sum(max by (silo_id) (silo_quota:cpu_capacity{oxide_host=\"$oxide_host\"}))) / ((sum(max by (sled_id) (sled_utilization:hardware_threads_capacity{oxide_host=\"$oxide_host\", sled_provision_policy=\"provisionable\"}))) \u003e 0)",
+          "instant": true,
+          "legendFormat": "Quota / hardware",
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "title": "CPU",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 1
+      },
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "center",
+        "textMode": "value_and_name",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "vertical"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: threads",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Quota / hardware"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "stat",
+      "id": 3,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum(max by (sled_id) (sled_utilization:reservoir_ram_capacity{oxide_host=\"$oxide_host\", sled_provision_policy=\"provisionable\"}))",
+          "instant": true,
+          "legendFormat": "Hardware capacity",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum(max by (silo_id) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\"}))",
+          "instant": true,
+          "legendFormat": "Silo quota capacity",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "(sum(max by (silo_id) (silo_quota:memory_capacity{oxide_host=\"$oxide_host\"}))) / ((sum(max by (sled_id) (sled_utilization:reservoir_ram_capacity{oxide_host=\"$oxide_host\", sled_provision_policy=\"provisionable\"}))) \u003e 0)",
+          "instant": true,
+          "legendFormat": "Quota / hardware",
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "title": "Reservoir memory",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 1
+      },
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "center",
+        "textMode": "value_and_name",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "vertical"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Quota / hardware"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "title": "CPU capacity and reservations",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "id": 4,
+      "panels": []
+    },
+    {
+      "type": "table",
+      "id": 5,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_join(label_replace(label_replace(max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (sled_utilization:hardware_threads_capacity{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\"), \"sled\", \"\", \"sled_serial\", \"policy_note\")",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_join(label_replace(label_replace(max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (sled_utilization:hardware_threads_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\"), \"sled\", \"\", \"sled_serial\", \"policy_note\")",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_join(label_replace(label_replace((max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (sled_utilization:hardware_threads_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) / ((max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (sled_utilization:hardware_threads_capacity{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) \u003e 0), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\"), \"sled\", \"\", \"sled_serial\", \"policy_note\")",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "title": "Sled utilization",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 7
+      },
+      "repeatDirection": "h",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "policy_note": true,
+              "sled_cpu_family": true,
+              "sled_id": true,
+              "sled_provision_policy": true,
+              "sled_serial": true
+            },
+            "indexByName": {
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "sled": 0
+            },
+            "renameByName": {
+              "Value #A": "Capacity",
+              "Value #B": "Reserved by users",
+              "Value #C": "Utilization",
+              "sled": "Sled"
+            }
+          }
+        }
+      ],
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "sortBy": [
+          {
+            "displayName": "Utilization",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": true,
+          "reducer": [
+            "sum"
+          ],
+          "fields": [
+            "Capacity",
+            "Reserved by users"
+          ],
+          "countRows": false
+        },
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Capacity|Reserved by users"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: threads"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "gauge",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Utilization"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "gauge",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-GrYlRd"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 6,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_replace(label_replace((max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (sled_utilization:hardware_threads_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) / ((max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (sled_utilization:hardware_threads_capacity{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) \u003e 0), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\")",
+          "instant": false,
+          "legendFormat": "{{sled_serial}}{{policy_note}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Sled utilization over time",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "title": "Memory capacity and reservations",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      },
+      "id": 7,
+      "panels": []
+    },
+    {
+      "type": "table",
+      "id": 8,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_join(label_replace(label_replace(max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (sled_utilization:physical_ram_capacity{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\"), \"sled\", \"\", \"sled_serial\", \"policy_note\")",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_join(label_replace(label_replace(max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (sled_utilization:reservoir_ram_capacity{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\"), \"sled\", \"\", \"sled_serial\", \"policy_note\")",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_join(label_replace(label_replace(max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (sled_utilization:reservoir_ram_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\"), \"sled\", \"\", \"sled_serial\", \"policy_note\")",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_join(label_replace(label_replace((max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (sled_utilization:reservoir_ram_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) / ((max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (sled_utilization:reservoir_ram_capacity{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) \u003e 0), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\"), \"sled\", \"\", \"sled_serial\", \"policy_note\")",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "D"
+        }
+      ],
+      "title": "Sled utilization",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 26
+      },
+      "repeatDirection": "h",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "policy_note": true,
+              "sled_cpu_family": true,
+              "sled_id": true,
+              "sled_provision_policy": true,
+              "sled_serial": true
+            },
+            "indexByName": {
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "sled": 0
+            },
+            "renameByName": {
+              "Value #A": "Physical RAM",
+              "Value #B": "Reservoir capacity",
+              "Value #C": "Reserved by users",
+              "Value #D": "Utilization",
+              "sled": "Sled"
+            }
+          }
+        }
+      ],
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "sortBy": [
+          {
+            "displayName": "Utilization",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": true,
+          "reducer": [
+            "sum"
+          ],
+          "fields": [
+            "Physical RAM",
+            "Reservoir capacity",
+            "Reserved by users"
+          ],
+          "countRows": false
+        },
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Physical RAM|Reservoir capacity|Reserved by users"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "gauge",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Utilization"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "gauge",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-GrYlRd"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 9,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_replace(label_replace((max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (sled_utilization:reservoir_ram_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) / ((max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (sled_utilization:reservoir_ram_capacity{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) \u003e 0), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\")",
+          "instant": false,
+          "legendFormat": "{{sled_serial}}{{policy_note}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Sled utilization over time",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "title": "Storage capacity and reservations",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      },
+      "id": 10,
+      "panels": []
+    },
+    {
+      "type": "table",
+      "id": 11,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_join(label_replace(label_replace(sum by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:total_size{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\"), \"sled\", \"\", \"sled_serial\", \"policy_note\")",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_join(label_replace(label_replace(sum by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:control_plane_buffer{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\"), \"sled\", \"\", \"sled_serial\", \"policy_note\")",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_join(label_replace(label_replace(sum by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:distributed_volume_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\"), \"sled\", \"\", \"sled_serial\", \"policy_note\")",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_join(label_replace(label_replace(sum by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:local_disk_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\"), \"sled\", \"\", \"sled_serial\", \"policy_note\")",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_join(label_replace(label_replace((sum by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:distributed_volume_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) + sum by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:local_disk_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}))) / ((sum by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:total_size{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) - sum by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:control_plane_buffer{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}))) \u003e 0), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\"), \"sled\", \"\", \"sled_serial\", \"policy_note\")",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "E"
+        }
+      ],
+      "title": "Sled utilization",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 45
+      },
+      "repeatDirection": "h",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "policy_note": true,
+              "sled_cpu_family": true,
+              "sled_id": true,
+              "sled_provision_policy": true,
+              "sled_serial": true
+            },
+            "indexByName": {
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #E": 5,
+              "sled": 0
+            },
+            "renameByName": {
+              "Value #A": "Capacity",
+              "Value #B": "Control plane buffer",
+              "Value #C": "Distributed",
+              "Value #D": "Local",
+              "Value #E": "Utilization",
+              "sled": "Sled"
+            }
+          }
+        }
+      ],
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "sortBy": [
+          {
+            "displayName": "Utilization",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": true,
+          "reducer": [
+            "sum"
+          ],
+          "fields": [
+            "Capacity",
+            "Control plane buffer",
+            "Distributed",
+            "Local"
+          ],
+          "countRows": false
+        },
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Capacity|Control plane buffer|Distributed|Local"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "gauge",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Utilization"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "gauge",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-GrYlRd"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "bargauge",
+      "id": 12,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sort_desc(label_replace(label_replace(topk(12, (max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:distributed_volume_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}) + max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:local_disk_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) / ((max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:total_size{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}) - max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:control_plane_buffer{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) \u003e 0)), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\"))",
+          "instant": true,
+          "legendFormat": "{{sled_serial}}{{policy_note}} / {{pool}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Top pools by utilization",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 55
+      },
+      "repeatDirection": "h",
+      "options": {
+        "displayMode": "basic",
+        "valueMode": "color",
+        "namePlacement": "left",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false,
+          "calcs": []
+        },
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "maxVizHeight": 300,
+        "orientation": "horizontal"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "continuous-GrYlRd"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 13,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_replace(label_replace((sum by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:distributed_volume_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) + sum by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:local_disk_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}))) / ((sum by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:total_size{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) - sum by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family) (max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:control_plane_buffer{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}))) \u003e 0), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\")",
+          "instant": false,
+          "legendFormat": "{{sled_serial}}{{policy_note}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Sled utilization over time",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 65
+      },
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 14,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "label_replace(label_replace(((max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:distributed_volume_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}) + max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:local_disk_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) / ((max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:total_size{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}) - max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:control_plane_buffer{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) \u003e 0)) and on (pool_id) topk(10, max_over_time(((max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:distributed_volume_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}) + max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:local_disk_reserved{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) / ((max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:total_size{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"}) - max by (sled_id, sled_serial, sled_provision_policy, sled_cpu_family, pool_id) (zpool_utilization:control_plane_buffer{oxide_host=\"$oxide_host\", sled_serial=~\"$sled_serial\", sled_provision_policy=~\"$sled_provision_policy\", sled_cpu_family=~\"$sled_cpu_family\"})) \u003e 0))[$__range:] @ end())), \"policy_note\", \" (non-provisionable)\", \"sled_provision_policy\", \"non_provisionable\"), \"pool\", \"$1\", \"pool_id\", \"(.{8}).*\")",
+          "instant": false,
+          "legendFormat": "{{sled_serial}}{{policy_note}} / {{pool}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Top pools by utilization over time",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 73
+      },
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "datasource",
+        "skipUrlSync": false,
+        "query": "prometheus",
+        "current": {
+          "text": "Prometheus",
+          "value": "prometheus"
+        },
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30
+      },
+      {
+        "type": "query",
+        "name": "oxide_host",
+        "skipUrlSync": false,
+        "query": {
+          "qryType": 1,
+          "query": "label_values(sled_utilization:hardware_threads_capacity, oxide_host)"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "multi": false,
+        "allowCustomValue": true,
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "definition": "label_values(sled_utilization:hardware_threads_capacity, oxide_host)"
+      },
+      {
+        "type": "query",
+        "name": "sled_serial",
+        "skipUrlSync": false,
+        "query": {
+          "qryType": 1,
+          "query": "label_values(sled_utilization:hardware_threads_capacity{oxide_host=\"$oxide_host\"}, sled_serial)"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "multi": true,
+        "allowCustomValue": true,
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": true,
+        "allValue": ".*",
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "definition": "label_values(sled_utilization:hardware_threads_capacity{oxide_host=\"$oxide_host\"}, sled_serial)"
+      },
+      {
+        "type": "query",
+        "name": "sled_provision_policy",
+        "skipUrlSync": false,
+        "query": {
+          "qryType": 1,
+          "query": "label_values(sled_utilization:hardware_threads_capacity{oxide_host=\"$oxide_host\"}, sled_provision_policy)"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "multi": true,
+        "allowCustomValue": true,
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": true,
+        "allValue": ".*",
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "definition": "label_values(sled_utilization:hardware_threads_capacity{oxide_host=\"$oxide_host\"}, sled_provision_policy)"
+      },
+      {
+        "type": "query",
+        "name": "sled_cpu_family",
+        "skipUrlSync": false,
+        "query": {
+          "qryType": 1,
+          "query": "label_values(sled_utilization:hardware_threads_capacity{oxide_host=\"$oxide_host\"}, sled_cpu_family)"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "multi": true,
+        "allowCustomValue": true,
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": true,
+        "allValue": ".*",
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "definition": "label_values(sled_utilization:hardware_threads_capacity{oxide_host=\"$oxide_host\"}, sled_cpu_family)"
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "name": "Annotations \u0026 Alerts",
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "type": "dashboard",
+        "builtIn": 1,
+        "placement": "inControlsMenu"
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "Capacity",
+      "type": "dashboards",
+      "icon": "",
+      "tooltip": "",
+      "tags": [
+        "capacity"
+      ],
+      "asDropdown": false,
+      "placement": "inControlsMenu",
+      "targetBlank": false,
+      "includeVars": true,
+      "keepTime": true
+    }
+  ],
+  "preload": false
+}

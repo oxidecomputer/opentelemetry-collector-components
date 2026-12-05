@@ -28,11 +28,12 @@ const dashboards = fs
         return (p.panels || []).map((c) => ({
           id: c.id,
           title: c.title,
+          type: c.type,
           section,
         }));
       }
-      return [{ id: p.id, title: p.title, section }];
-    }) as { id: number; title: string; section: string }[];
+      return [{ id: p.id, title: p.title, type: p.type, section }];
+    }) as { id: number; title: string; type: string; section: string }[];
     return {
       file: f,
       uid: content.uid as string,
@@ -97,6 +98,14 @@ for (const dashboard of dashboards) {
         (allowEmptyPanels.has(meta.title) ||
           allowEmptySections.has(meta.section))
       ) {
+        continue;
+      }
+
+      if (meta?.type === "stat") {
+        await expect(
+          panel.getByTestId("data-testid panel content"),
+          `panel ${key} should have a value`,
+        ).toContainText(/\d/);
         continue;
       }
 
