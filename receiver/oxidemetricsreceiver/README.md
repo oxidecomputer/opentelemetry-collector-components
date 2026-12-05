@@ -19,7 +19,6 @@ All configuration parameters are optional. If `host` and `token` are not provide
 | `query_offset` | duration | `5s` | The offset applied to the end of the query window, only used for the `window` query mode. Because samples can arrive in oximeter later than their recorded timestamp, we include an offset so that late-arriving samples aren't dropped. |
 | `max_window_size` | duration | `2x collection_interval` | The longest allowed query window, only used for the `window` query mode. If the query window exceeds `max_window_size`, e.g. to catch up after a restart or failed collection, we left-truncate to avoid overwhelming oximeter. |
 | `add_labels` | bool | `false` | Add human-readable labels (silo and project names) to metrics using the Oxide API. |
-| `add_utilization_metrics` | bool | `false` | Add silo utilization metrics (cpu, memory, disk) with provisioned and allocated values. |
 | `insecure_skip_verify` | bool | `false` | Skip TLS certificate verification when connecting to the Oxide API. |
 | `schema_refresh_interval` | duration | `5m` | The interval at which the receiver refreshes the list of available metrics from the Oxide API. |
 | `collection_interval` | duration | `1m` | Interval between scrapes. |
@@ -36,7 +35,6 @@ receivers:
     - virtual_disk:.*
     - hardware_component:.*
     add_labels: true
-    add_utilization_metrics: true
     collection_interval: 60s
     timeout: 60s
 ```
