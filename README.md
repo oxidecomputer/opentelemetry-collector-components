@@ -54,7 +54,6 @@ You should see Prometheus-formatted metrics like:
 ```
 hardware_component:temperature{chassis_serial="BRM42220013",sensor="CPU",slot="14",...} 61.875
 virtual_machine:check_total{instance_id="11d1e793-...",state="running",...} 19745
-silo_utilization_cpu{silo_name="demo-1839bc12c06bd448",type="allocated",...} 32
 virtual_disk:bytes_written_total{instance_id="11d1e793-...",...} 1.048576e+06
 ```
 
