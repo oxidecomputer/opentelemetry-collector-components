@@ -22,12 +22,11 @@ func NewFactory() receiver.Factory {
 }
 
 func createDefaultConfig() component.Config {
-	cfg := &Config{
-		InitialLookback: time.Hour,
-		PageSize:        500,
+	return &Config{
+		ControllerConfig: scraperhelper.NewDefaultControllerConfig(),
+		InitialLookback:  time.Hour,
+		PageSize:         500,
 	}
-	cfg.CollectionInterval = 60 * time.Second
-	return cfg
 }
 
 func makeOxideClientOptions(cfg *Config) []oxide.ClientOption {
