@@ -1,6 +1,7 @@
 receivers:
   oxideauditlogs:
     collection_interval: 60s
+    timeout: 60s
     initial_lookback: 1h
     cursor_path: /var/lib/otelcol/audit_cursor.json
 
@@ -20,6 +21,7 @@ receivers:
     add_labels: true
     add_utilization_metrics: true
     collection_interval: 60s
+    timeout: 60s
 
 processors:
   batch:
