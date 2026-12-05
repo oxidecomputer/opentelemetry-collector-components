@@ -17,6 +17,8 @@ All configuration parameters are optional. If `host` and `token` are not provide
 | `page_size` | int | `500` | Number of audit log entries fetched per API request |
 | `insecure_skip_verify` | bool | `false` | Skip TLS certificate verification |
 | `collection_interval` | duration | `1m` | Interval between scrapes |
+| `initial_delay` | duration | `0` | Delay before the first scrape |
+| `timeout` | duration | `0` | Timeout for a single scrape. `0` means no timeout. |
 
 ### Example
 
@@ -25,6 +27,7 @@ receivers:
   oxideauditlogs:
     initial_lookback: 24h
     collection_interval: 60s
+    timeout: 60s
 ```
 
 ### Cold Start Performance

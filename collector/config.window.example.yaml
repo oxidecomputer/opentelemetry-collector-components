@@ -10,6 +10,7 @@ receivers:
     add_labels: true
     add_utilization_metrics: true
     collection_interval: 180s
+    timeout: 180s
     scrape_concurrency: 4
 
 processors:

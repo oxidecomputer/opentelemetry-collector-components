@@ -38,6 +38,7 @@ receivers:
     add_labels: true
     add_utilization_metrics: true
     collection_interval: 60s
+    timeout: 60s
 ```
 
 ### Internal metrics
