@@ -109,6 +109,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
 			RepeatDirection("h").
+			Unit("count:points/s").
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -132,6 +133,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
 			RepeatDirection("h").
+			Unit("count:points/s").
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -150,6 +152,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
 			RepeatDirection("h").
+			Unit("s").
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -196,6 +199,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Height(8).
 			Span(8).
 			RepeatDirection("h").
+			Unit("count:records/s").
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -216,6 +220,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Height(8).
 			Span(8).
 			RepeatDirection("h").
+			Unit("count:records/s").
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -235,6 +240,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Height(8).
 			Span(8).
 			RepeatDirection("h").
+			Unit("s").
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -261,6 +267,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
 			RepeatDirection("h").
+			Unit("count:samples/s").
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -285,6 +292,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
 			RepeatDirection("h").
+			Unit("count:collections/s").
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -384,6 +392,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
 			RepeatDirection("h").
+			Unit("count:samples/s").
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -433,7 +442,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 				EditorMode("code").
 				Expr(`
 					sum by (oxide_host, hostname) (
-					  increase(kstat_sampler:expired_targets_total{oxide_host=~"$oxide_host"}[$__rate_interval])
+					  rate(kstat_sampler:expired_targets_total{oxide_host=~"$oxide_host"}[$__rate_interval])
 					)
 				`).
 				LegendFormat("{{oxide_host}} {{hostname}}").
@@ -442,6 +451,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
 			RepeatDirection("h").
+			Unit("count:targets/s").
 			Min(0).
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
@@ -495,7 +505,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
 			RepeatDirection("h").
-			Unit("none").
+			Unit("suffix: cores").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
 				Steps([]dashboard.Threshold{dashboard.Threshold{Value: cog.ToPtr[float64](0), Color: "green"}})).
@@ -505,8 +515,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
-				Sort("none")).
-			AxisLabel("cores")).
+				Sort("none"))).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(27).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().

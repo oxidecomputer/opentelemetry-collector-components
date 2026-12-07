@@ -31,7 +31,7 @@
       "id": 4,
       "targets": [
         {
-          "expr": "sum(count_over_time({service_name=\"oxide\", oxide_host=\"$oxide_host\", operation_id=~\"$operation_id\", actor_silo_user_id=~\"$actor_silo_user_id\"} | json [$__auto]))",
+          "expr": "sum(rate({service_name=\"oxide\", oxide_host=\"$oxide_host\", operation_id=~\"$operation_id\", actor_silo_user_id=~\"$actor_silo_user_id\"} | json [$__auto]))",
           "legendFormat": "total",
           "editorMode": "code",
           "instant": false,
@@ -71,6 +71,7 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "count:entries/s",
           "min": 0,
           "thresholds": {
             "mode": "absolute",
@@ -139,7 +140,7 @@
       "id": 2,
       "targets": [
         {
-          "expr": "sum by (operation_id) (count_over_time({service_name=\"oxide\", oxide_host=\"$oxide_host\", operation_id=~\"$operation_id\", actor_silo_user_id=~\"$actor_silo_user_id\"} | json [$__auto]))",
+          "expr": "sum by (operation_id) (rate({service_name=\"oxide\", oxide_host=\"$oxide_host\", operation_id=~\"$operation_id\", actor_silo_user_id=~\"$actor_silo_user_id\"} | json [$__auto]))",
           "legendFormat": "{{operation_id}}",
           "editorMode": "code",
           "instant": false,
@@ -179,6 +180,7 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "count:entries/s",
           "custom": {}
         },
         "overrides": []
@@ -189,7 +191,7 @@
       "id": 3,
       "targets": [
         {
-          "expr": "sum by (actor_silo_user_id) (count_over_time({service_name=\"oxide\", oxide_host=\"$oxide_host\", operation_id=~\"$operation_id\", actor_silo_user_id=~\"$actor_silo_user_id\"} [$__auto]))",
+          "expr": "sum by (actor_silo_user_id) (rate({service_name=\"oxide\", oxide_host=\"$oxide_host\", operation_id=~\"$operation_id\", actor_silo_user_id=~\"$actor_silo_user_id\"} [$__auto]))",
           "legendFormat": "{{actor_silo_user_id}}",
           "editorMode": "code",
           "instant": false,
@@ -229,6 +231,7 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "count:entries/s",
           "custom": {}
         },
         "overrides": []

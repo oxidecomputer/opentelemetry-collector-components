@@ -158,6 +158,7 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "count:points/s",
           "custom": {}
         },
         "overrides": []
@@ -205,6 +206,7 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "count:points/s",
           "custom": {}
         },
         "overrides": []
@@ -248,6 +250,7 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "s",
           "custom": {}
         },
         "overrides": []
@@ -352,6 +355,7 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "count:records/s",
           "custom": {}
         },
         "overrides": []
@@ -399,6 +403,7 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "count:records/s",
           "custom": {}
         },
         "overrides": []
@@ -442,6 +447,7 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "s",
           "custom": {}
         },
         "overrides": []
@@ -502,6 +508,7 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "count:samples/s",
           "custom": {
             "fillOpacity": 10
           }
@@ -551,6 +558,7 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "count:collections/s",
           "custom": {
             "fillOpacity": 10
           }
@@ -730,6 +738,7 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "count:samples/s",
           "custom": {
             "fillOpacity": 10
           }
@@ -832,7 +841,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "\n\t\t\t\t\tsum by (oxide_host, hostname) (\n\t\t\t\t\t  increase(kstat_sampler:expired_targets_total{oxide_host=~\"$oxide_host\"}[$__rate_interval])\n\t\t\t\t\t)\n\t\t\t\t",
+          "expr": "\n\t\t\t\t\tsum by (oxide_host, hostname) (\n\t\t\t\t\t  rate(kstat_sampler:expired_targets_total{oxide_host=~\"$oxide_host\"}[$__rate_interval])\n\t\t\t\t\t)\n\t\t\t\t",
           "legendFormat": "{{oxide_host}} {{hostname}}",
           "refId": "A"
         }
@@ -864,6 +873,7 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "count:targets/s",
           "min": 0,
           "custom": {
             "drawStyle": "bars",
@@ -1011,7 +1021,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "none",
+          "unit": "suffix: cores",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1021,9 +1031,7 @@
               }
             ]
           },
-          "custom": {
-            "axisLabel": "cores"
-          }
+          "custom": {}
         },
         "overrides": []
       }
