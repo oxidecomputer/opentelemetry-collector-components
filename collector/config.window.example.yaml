@@ -33,8 +33,9 @@ exporters:
     endpoint: "http://prometheus:9090/api/v1/write"
     tls:
       insecure: true
-    resource_to_telemetry_conversion:
-      enabled: true
+    resource_constant_labels:
+      included:
+      - "*"
     timeout: 60s
 
   file:

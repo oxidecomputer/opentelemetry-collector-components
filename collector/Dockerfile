@@ -12,7 +12,7 @@ COPY . .
 RUN make build-collector
 
 # Runtime stage
-FROM alpine:3.21
+FROM alpine:3
 
 RUN apk add --no-cache ca-certificates
 

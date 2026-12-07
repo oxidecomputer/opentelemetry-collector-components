@@ -109,6 +109,12 @@ for (const dashboard of dashboards) {
         continue;
       }
 
+      await panel.scrollIntoViewIfNeeded();
+      await panel
+        .locator(["canvas", ...nonCanvasSelectors].join(", "))
+        .first()
+        .waitFor({ state: "attached", timeout: 10_000 })
+        .catch(() => {});
       const hasCanvas = (await panel.locator("canvas").count()) > 0;
       if (hasCanvas) {
         const isBlank = await panel
