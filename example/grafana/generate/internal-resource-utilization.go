@@ -150,7 +150,7 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 			Height(8).
 			RepeatDirection("h").
-			Unit("suffix:cores").
+			Unit("suffix: cores").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
 				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
@@ -187,7 +187,7 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 			Height(8).
 			RepeatDirection("h").
-			Unit("suffix:cores").
+			Unit("suffix: cores").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
 				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
@@ -235,7 +235,7 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 			Height(8).
 			RepeatDirection("h").
-			Unit("suffix:cores").
+			Unit("suffix: cores").
 			Min(0).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
@@ -301,7 +301,7 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
 			Height(8).
 			RepeatDirection("h").
-			Unit("suffix:cores").
+			Unit("suffix: cores").
 			Min(0).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").

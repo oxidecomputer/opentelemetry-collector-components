@@ -215,7 +215,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "suffix:cores",
+          "unit": "suffix: cores",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -276,7 +276,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "suffix:cores",
+          "unit": "suffix: cores",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -347,7 +347,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "suffix:cores",
+          "unit": "suffix: cores",
           "min": 0,
           "thresholds": {
             "mode": "absolute",
@@ -434,7 +434,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "suffix:cores",
+          "unit": "suffix: cores",
           "min": 0,
           "thresholds": {
             "mode": "absolute",

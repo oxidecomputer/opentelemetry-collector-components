@@ -110,6 +110,18 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "Silo quota capacity"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: vCPU"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Quota / hardware"
             },
             "properties": [
@@ -228,6 +240,18 @@
           }
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Silo quota capacity"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -886,7 +910,7 @@
           "refId": "E"
         }
       ],
-      "title": "Sled utilization",
+      "title": "Sled utilization (summed over pools)",
       "transparent": false,
       "datasource": {
         "type": "prometheus",

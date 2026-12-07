@@ -71,7 +71,7 @@ func AuditLogs() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(4).
 			Targets([]cog.Builder[variants.Dataquery]{loki.NewDataqueryBuilder().
-				Expr(`sum(count_over_time({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} | json [$__auto]))`).
+				Expr(`sum(rate({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} | json [$__auto]))`).
 				LegendFormat("total").
 				EditorMode("code").
 				Instant(false).
@@ -83,6 +83,7 @@ func AuditLogs() *dashboard.DashboardBuilder {
 			Height(8).
 			Span(24).
 			RepeatDirection("h").
+			Unit("count:entries/s").
 			Interval("1m").
 			Min(0).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
@@ -126,7 +127,7 @@ func AuditLogs() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(2).
 			Targets([]cog.Builder[variants.Dataquery]{loki.NewDataqueryBuilder().
-				Expr(`sum by (operation_id) (count_over_time({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} | json [$__auto]))`).
+				Expr(`sum by (operation_id) (rate({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} | json [$__auto]))`).
 				LegendFormat("{{operation_id}}").
 				EditorMode("code").
 				Instant(false).
@@ -137,6 +138,7 @@ func AuditLogs() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
 			RepeatDirection("h").
+			Unit("count:entries/s").
 			Interval("1m").
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
@@ -148,7 +150,7 @@ func AuditLogs() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(3).
 			Targets([]cog.Builder[variants.Dataquery]{loki.NewDataqueryBuilder().
-				Expr(`sum by (actor_silo_user_id) (count_over_time({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} [$__auto]))`).
+				Expr(`sum by (actor_silo_user_id) (rate({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} [$__auto]))`).
 				LegendFormat("{{actor_silo_user_id}}").
 				EditorMode("code").
 				Instant(false).
@@ -159,6 +161,7 @@ func AuditLogs() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
 			RepeatDirection("h").
+			Unit("count:entries/s").
 			Interval("1m").
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").

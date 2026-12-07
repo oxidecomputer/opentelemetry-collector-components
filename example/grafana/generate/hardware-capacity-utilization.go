@@ -26,8 +26,8 @@ func HardwareCapacityUtilization() *dashboard.DashboardBuilder {
 		WithVariable(multiVariable("sled_provision_policy", sledMetric)).
 		WithVariable(multiVariable("sled_cpu_family", sledMetric)).
 		WithRow(dashboard.NewRowBuilder("Quota vs. capacity").Id(1)).
-		WithPanel(quotaStat(2, "CPU", "hardware_threads_capacity", "cpu_capacity", "suffix: threads")).
-		WithPanel(quotaStat(3, "Reservoir memory", "reservoir_ram_capacity", "memory_capacity", "bytes"))
+		WithPanel(quotaStat(2, "CPU", "hardware_threads_capacity", "cpu_capacity", "suffix: threads", "suffix: vCPU")).
+		WithPanel(quotaStat(3, "Reservoir memory", "reservoir_ram_capacity", "memory_capacity", "bytes", "bytes"))
 
 	for i, r := range []struct {
 		title, capacity, capacityName, reserved, unit string
@@ -62,7 +62,7 @@ func HardwareCapacityUtilization() *dashboard.DashboardBuilder {
 			{"Distributed", poolsBySled("distributed_volume_reserved")},
 			{"Local", poolsBySled("local_disk_reserved")},
 			{"Utilization", ratio(reserved, allocatable)},
-		})).
+		}).Title("Sled utilization (summed over pools)")).
 		WithPanel(topBarGauge(12, "Top pools by utilization",
 			fmt.Sprintf("sort_desc(%s)", withPolicyNote(fmt.Sprintf("topk(12, %s)", poolUtilization))),
 			poolLegend, "percentunit")).
@@ -106,7 +106,7 @@ func sledTable(id uint32, unit string, columns []column) *table.PanelBuilder {
 		Title("Sled utilization")
 }
 
-func quotaStat(id uint32, title, hardware, quota, unit string) *stat.PanelBuilder {
+func quotaStat(id uint32, title, hardware, quota, unit, quotaUnit string) *stat.PanelBuilder {
 	hw := provisionableTotal(hardware)
 	q := siloQuotaTotal(quota)
 	targets := []cog.Builder[variants.Dataquery]{}
@@ -128,6 +128,9 @@ func quotaStat(id uint32, title, hardware, quota, unit string) *stat.PanelBuilde
 		ColorScheme(dashboard.NewFieldColorBuilder().
 			Mode("fixed").
 			FixedColor("blue")).
+		WithOverride(dashboard.MatcherConfig{Id: "byName", Options: "Silo quota capacity"}, []dashboard.DynamicConfigValue{
+			{Id: "unit", Value: quotaUnit},
+		}).
 		WithOverride(dashboard.MatcherConfig{Id: "byName", Options: "Quota / hardware"}, []dashboard.DynamicConfigValue{
 			{Id: "unit", Value: "percentunit"},
 			{Id: "decimals", Value: 1},
