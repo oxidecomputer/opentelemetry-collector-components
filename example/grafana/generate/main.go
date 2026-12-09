@@ -20,6 +20,7 @@ func main() {
 		"hardware-capacity-utilization": HardwareCapacityUtilization(),
 		"http-metrics":                  HttpMetrics(),
 		"internal-resource-utilization": InternalResourceUtilization(),
+		"network-capacity-utilization":  NetworkCapacityUtilization(),
 		"quota-capacity-utilization":    QuotaCapacityUtilization(),
 		"resource-utilization":          ResourceUtilization(),
 	}
