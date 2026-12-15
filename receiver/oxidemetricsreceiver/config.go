@@ -5,18 +5,17 @@ import (
 	"regexp"
 	"time"
 
-	"go.opentelemetry.io/collector/config/configopaque"
 	"go.opentelemetry.io/collector/scraper/scraperhelper"
+
+	"github.com/oxidecomputer/opentelemetry-collector-components/internal/oxideclient"
 )
 
 type Config struct {
 	scraperhelper.ControllerConfig `mapstructure:",squash"`
 
-	// Host is the Oxide API host URL. Read from the environment by default.
-	Host string `mapstructure:"host"`
-
-	// Token is the Oxide API token. Read from the environment by default.
-	Token configopaque.String `mapstructure:"token"`
+	// Config configures the Oxide API client: endpoint, auth, TLS, and other HTTP client
+	// settings. The host and token are read from the environment by default.
+	oxideclient.Config `mapstructure:",squash"`
 
 	// MetricsPatterns configures the set of metric names to collect. Defaults to [.*].
 	MetricPatterns []string `mapstructure:"metric_patterns"`
@@ -50,10 +49,6 @@ type Config struct {
 	// AddLabels configures the receiver to add human-readable labels to metrics using the Oxide
 	// API.
 	AddLabels bool `mapstructure:"add_labels"`
-
-	// InsecureSkipVerify configures the receiver to skip TLS certificate verification when
-	// connecting to the Oxide API.
-	InsecureSkipVerify bool `mapstructure:"insecure_skip_verify"`
 
 	// SchemaRefreshInterval configures the interval at which the receiver refreshes the list of
 	// available metrics from the Oxide API.

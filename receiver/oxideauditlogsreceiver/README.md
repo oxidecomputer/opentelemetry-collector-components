@@ -4,21 +4,26 @@ The `oxideauditlogs` receiver collects audit logs from the [Oxide API](https://d
 
 ## Configuration
 
-All configuration parameters are optional. If `host` and `token` are not provided, the receiver will attempt to read them from the environment using the defaults [defined in the Oxide SDK](https://github.com/oxidecomputer/oxide.go#authentication).
+All configuration parameters are optional. If `endpoint` and `token` (or `auth`) are not provided, the receiver will attempt to read them from the environment using the defaults [defined in the Oxide SDK](https://github.com/oxidecomputer/oxide.go#authentication).
+
+The receiver also accepts the standard [HTTP client settings](https://github.com/open-telemetry/opentelemetry-collector/blob/main/config/confighttp/README.md) (`tls`, `auth`, `proxy_url`, `headers`, and so on).
 
 ### Parameters
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `host` | string | (from environment) | Oxide API host URL |
-| `token` | string | (from environment) | Authentication token for the Oxide API |
+| `endpoint` | string | (from environment) | Oxide API host URL |
+| `host` | string | | Deprecated: use `endpoint` |
+| `token` | string | (from environment) | Authentication token for the Oxide API. Mutually exclusive with `auth` |
+| `auth` | object | | An [authenticator extension](https://github.com/open-telemetry/opentelemetry-collector/blob/main/config/configauth/README.md) for Oxide API requests. Mutually exclusive with `token` |
+| `tls` | object | | [TLS settings](https://github.com/open-telemetry/opentelemetry-collector/blob/main/config/confighttp/README.md) for Oxide API requests, e.g. `ca_file` or `insecure_skip_verify` |
 | `initial_lookback` | duration | `1h` | How far back to query on the first scrape |
 | `cursor_path` | string | (none) | Optional file path for persisting the pagination cursor across restarts |
 | `page_size` | int | `500` | Number of audit log entries fetched per API request |
-| `insecure_skip_verify` | bool | `false` | Skip TLS certificate verification |
+| `insecure_skip_verify` | bool | `false` | Deprecated: use `tls.insecure_skip_verify` |
 | `collection_interval` | duration | `1m` | Interval between scrapes |
 | `initial_delay` | duration | `1s` | Delay before the first scrape |
-| `timeout` | duration | `0` | Timeout for a single scrape. `0` means no timeout. |
+| `timeout` | duration | `0` (scrape), `600s` (HTTP) | Timeout for a single scrape, and for each HTTP request to the Oxide API. Setting it sets both. For the scrape, `0` means no timeout. |
 
 ### Example
 

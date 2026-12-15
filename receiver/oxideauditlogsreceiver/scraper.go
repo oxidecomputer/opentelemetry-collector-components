@@ -40,6 +40,9 @@ type auditLogClient interface {
 	Host() string
 }
 
+// newClientFunc builds the scraper's client.
+type newClientFunc func(ctx context.Context, host component.Host) (auditLogClient, error)
+
 // scraperMetrics holds metrics about the log scraper.
 type scraperMetrics struct {
 	scrapeCount        metric.Int64Counter
@@ -48,30 +51,37 @@ type scraperMetrics struct {
 }
 
 type auditLogScraper struct {
-	client   auditLogClient
-	cfg      *Config
-	settings component.TelemetrySettings
-	logger   *zap.Logger
-	host     string
-	metrics  scraperMetrics
-	cursor   cursor
+	newClient newClientFunc
+	client    auditLogClient
+	cfg       *Config
+	settings  component.TelemetrySettings
+	logger    *zap.Logger
+	host      string
+	metrics   scraperMetrics
+	cursor    cursor
 }
 
 func newAuditLogScraper(
 	cfg *Config,
 	settings component.TelemetrySettings,
-	client auditLogClient,
+	newClient newClientFunc,
 ) *auditLogScraper {
 	return &auditLogScraper{
-		client:   client,
-		cfg:      cfg,
-		settings: settings,
-		host:     normalizeHost(client.Host()),
-		logger:   settings.Logger,
+		newClient: newClient,
+		cfg:       cfg,
+		settings:  settings,
+		logger:    settings.Logger,
 	}
 }
 
-func (s *auditLogScraper) Start(_ context.Context, _ component.Host) error {
+func (s *auditLogScraper) Start(ctx context.Context, host component.Host) error {
+	client, err := s.newClient(ctx, host)
+	if err != nil {
+		return fmt.Errorf("creating Oxide client: %w", err)
+	}
+	s.client = client
+	s.host = normalizeHost(client.Host())
+
 	if s.cfg.CursorPath != "" {
 		if loaded, ok := s.loadCursor(); ok {
 			s.cursor = loaded
@@ -93,7 +103,6 @@ func (s *auditLogScraper) Start(_ context.Context, _ component.Host) error {
 		"github.com/oxidecomputer/opentelemetry-collector-components/receiver/oxideauditlogsreceiver",
 	)
 
-	var err error
 	s.metrics.scrapeCount, err = meter.Int64Counter(
 		"oxide_audit_logs_receiver.scrape.count",
 		metric.WithDescription("Number of scrapes performed by the audit log receiver"),

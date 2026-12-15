@@ -3,22 +3,20 @@ package oxideauditlogsreceiver
 import (
 	"time"
 
-	"go.opentelemetry.io/collector/config/configopaque"
 	"go.opentelemetry.io/collector/scraper/scraperhelper"
+
+	"github.com/oxidecomputer/opentelemetry-collector-components/internal/oxideclient"
 )
 
 type Config struct {
 	scraperhelper.ControllerConfig `mapstructure:",squash"`
 
-	Host  string              `mapstructure:"host"`
-	Token configopaque.String `mapstructure:"token"`
+	// Config configures the Oxide API client: endpoint, auth, TLS, and other HTTP client
+	// settings. The host and token are read from the environment by default.
+	oxideclient.Config `mapstructure:",squash"`
 
 	// InitialLookback configures how far back to query on the first scrape.
 	InitialLookback time.Duration `mapstructure:"initial_lookback"`
-
-	// InsecureSkipVerify configures the receiver to skip TLS certificate
-	// verification when connecting to the Oxide API.
-	InsecureSkipVerify bool `mapstructure:"insecure_skip_verify"`
 
 	// CursorPath is an optional file path for persisting the pagination cursor
 	// across restarts. If empty, the cursor is only held in memory and the
