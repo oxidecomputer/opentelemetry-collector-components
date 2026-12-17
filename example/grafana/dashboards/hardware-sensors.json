@@ -1,0 +1,675 @@
+{
+  "uid": "hardware-sensors",
+  "title": "Hardware sensors",
+  "tags": [
+    "hardware"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "fiscalYearStartMonth": 0,
+  "schemaVersion": 42,
+  "panels": [
+    {
+      "type": "stat",
+      "id": 2,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum(max by (oxide_host, chassis_kind, slot, component_id) (hardware_component:input_voltage{oxide_host=\"$oxide_host\", chassis_kind=\"power\"}) * max by (oxide_host, chassis_kind, slot, component_id) (hardware_component:input_current{oxide_host=\"$oxide_host\", chassis_kind=\"power\"}))",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Input power",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "center",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 5,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum_over_time((sum(max by (oxide_host, chassis_kind, slot, component_id) (hardware_component:input_voltage{oxide_host=\"$oxide_host\", chassis_kind=\"power\"}) * max by (oxide_host, chassis_kind, slot, component_id) (hardware_component:input_current{oxide_host=\"$oxide_host\", chassis_kind=\"power\"})))[$__range:1m]) / 60 / 1000",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Energy",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "center",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 7,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (component_id) (max by (oxide_host, chassis_kind, slot, component_id) (hardware_component:input_voltage{oxide_host=\"$oxide_host\", chassis_kind=\"power\"}) * max by (oxide_host, chassis_kind, slot, component_id) (hardware_component:input_current{oxide_host=\"$oxide_host\", chassis_kind=\"power\"}))",
+          "instant": false,
+          "legendFormat": "{{component_id}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Power by PSU",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 40,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 9,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum(max by (oxide_host, chassis_kind, slot, sensor) (hardware_component:voltage{oxide_host=\"$oxide_host\", description=~`Sled hot swap controller|54V hot swap controller|Fan hot swap controller|Fan hot swap controller \\(east\\)|Fan hot swap controller \\(central\\)|Fan hot swap controller \\(west\\)|Fan 0 hot swap controller|Fan 1 hot swap controller|Fan 2 hot swap controller|Fan 3 hot swap controller`, chassis_kind=\"sled\"}) * max by (oxide_host, chassis_kind, slot, sensor) (hardware_component:current{oxide_host=\"$oxide_host\", description=~`Sled hot swap controller|54V hot swap controller|Fan hot swap controller|Fan hot swap controller \\(east\\)|Fan hot swap controller \\(central\\)|Fan hot swap controller \\(west\\)|Fan 0 hot swap controller|Fan 1 hot swap controller|Fan 2 hot swap controller|Fan 3 hot swap controller`, chassis_kind=\"sled\"}))",
+          "instant": false,
+          "legendFormat": "Sleds",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum(max by (oxide_host, chassis_kind, slot, sensor) (hardware_component:voltage{oxide_host=\"$oxide_host\", description=~`Sled hot swap controller|54V hot swap controller|Fan hot swap controller|Fan hot swap controller \\(east\\)|Fan hot swap controller \\(central\\)|Fan hot swap controller \\(west\\)|Fan 0 hot swap controller|Fan 1 hot swap controller|Fan 2 hot swap controller|Fan 3 hot swap controller`, chassis_kind=\"switch\"}) * max by (oxide_host, chassis_kind, slot, sensor) (hardware_component:current{oxide_host=\"$oxide_host\", description=~`Sled hot swap controller|54V hot swap controller|Fan hot swap controller|Fan hot swap controller \\(east\\)|Fan hot swap controller \\(central\\)|Fan hot swap controller \\(west\\)|Fan 0 hot swap controller|Fan 1 hot swap controller|Fan 2 hot swap controller|Fan 3 hot swap controller`, chassis_kind=\"switch\"}))",
+          "instant": false,
+          "legendFormat": "Switches",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "Power by chassis type",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 40,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 23,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (chassis_kind, slot) (max by (oxide_host, chassis_kind, slot, sensor) (hardware_component:voltage{oxide_host=\"$oxide_host\", description=~`Sled hot swap controller|54V hot swap controller|Fan hot swap controller|Fan hot swap controller \\(east\\)|Fan hot swap controller \\(central\\)|Fan hot swap controller \\(west\\)|Fan 0 hot swap controller|Fan 1 hot swap controller|Fan 2 hot swap controller|Fan 3 hot swap controller`}) * max by (oxide_host, chassis_kind, slot, sensor) (hardware_component:current{oxide_host=\"$oxide_host\", description=~`Sled hot swap controller|54V hot swap controller|Fan hot swap controller|Fan hot swap controller \\(east\\)|Fan hot swap controller \\(central\\)|Fan hot swap controller \\(west\\)|Fan 0 hot swap controller|Fan 1 hot swap controller|Fan 2 hot swap controller|Fan 3 hot swap controller`}))",
+          "instant": false,
+          "legendFormat": "{{chassis_kind}} {{slot}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Power by chassis",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 20
+      },
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 41,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "max by (slot) (hardware_component:amd_cpu_tctl{oxide_host=\"$oxide_host\"})",
+          "instant": false,
+          "legendFormat": "sled {{slot}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "CPU Tctl by sled",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 28
+      },
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 62,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (chassis_kind, sensor_kind, error) (max by (oxide_host, chassis_kind, slot, sensor, sensor_kind, error) (rate(hardware_component:sensor_error_count_total{oxide_host=\"$oxide_host\", error!=\"not_present\"}[$__rate_interval])))",
+          "instant": false,
+          "legendFormat": "{{chassis_kind}} {{sensor_kind}} {{error}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Sensor errors",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Mean",
+          "sortDesc": true,
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cps",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "table",
+      "id": 71,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "expr": "max by (metric, chassis_kind, slot, component_kind, description, sensor) (label_replace({__name__=~\"hardware_component:(temperature|amd_cpu_tctl|voltage|current|input_voltage|input_current)\", oxide_host=\"$oxide_host\", chassis_kind=~\"$chassis_kind\", slot=~\"$slot\"}, \"metric\", \"$1\", \"__name__\", \"hardware_component:(.*)\"))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Sensor readings",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      },
+      "repeatDirection": "h",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "Value": 6,
+              "chassis_kind": 0,
+              "component_kind": 2,
+              "description": 3,
+              "metric": 5,
+              "sensor": 4,
+              "slot": 1
+            },
+            "renameByName": {
+              "Value": "Value"
+            }
+          }
+        }
+      ],
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": false,
+          "reducer": null,
+          "countRows": false
+        },
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Value)$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "datasource",
+        "skipUrlSync": false,
+        "query": "prometheus",
+        "current": {
+          "text": "Prometheus",
+          "value": "prometheus"
+        },
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30
+      },
+      {
+        "type": "query",
+        "name": "oxide_host",
+        "skipUrlSync": false,
+        "query": {
+          "qryType": 1,
+          "query": "label_values(hardware_component:temperature, oxide_host)"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "multi": false,
+        "allowCustomValue": true,
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "definition": "label_values(hardware_component:temperature, oxide_host)"
+      },
+      {
+        "type": "query",
+        "name": "chassis_kind",
+        "skipUrlSync": false,
+        "query": {
+          "qryType": 1,
+          "query": "label_values(hardware_component:temperature{oxide_host=\"$oxide_host\"}, chassis_kind)"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "multi": true,
+        "allowCustomValue": true,
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": true,
+        "allValue": ".*",
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "definition": "label_values(hardware_component:temperature{oxide_host=\"$oxide_host\"}, chassis_kind)"
+      },
+      {
+        "type": "query",
+        "name": "slot",
+        "skipUrlSync": false,
+        "query": {
+          "qryType": 1,
+          "query": "label_values(hardware_component:temperature{oxide_host=\"$oxide_host\"}, slot)"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "multi": true,
+        "allowCustomValue": true,
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": true,
+        "allValue": ".*",
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "definition": "label_values(hardware_component:temperature{oxide_host=\"$oxide_host\"}, slot)"
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "name": "Annotations \u0026 Alerts",
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "type": "dashboard",
+        "builtIn": 1,
+        "placement": "inControlsMenu"
+      }
+    ]
+  },
+  "preload": false
+}
