@@ -7,7 +7,11 @@ import (
 )
 
 func QuotaCapacityUtilization() *dashboard.DashboardBuilder {
-	builder := capacityDashboard("Quota capacity utilization", "quota-capacity-utilization", "silo_quota:cpu_capacity").
+	builder := capacityDashboard(
+		"Quota capacity utilization",
+		"quota-capacity-utilization",
+		"silo_quota:cpu_capacity",
+	).
 		WithVariable(multiVariable("silo_name", "silo_quota:cpu_capacity"))
 
 	for i, r := range []struct {
@@ -35,8 +39,12 @@ func QuotaCapacityUtilization() *dashboard.DashboardBuilder {
 				Span(10)).
 			WithPanel(utilizationTimeseries(id+3, "Silo quota utilization over time", ratio(provisioned, capacity), "{{silo_name}}").
 				WithOverride(dashboard.MatcherConfig{Id: "byValue", Options: map[string]interface{}{"op": "lte", "reducer": "max", "value": 0}}, []dashboard.DynamicConfigValue{
-					{Id: "custom.hideFrom", Value: map[string]interface{}{"legend": true, "tooltip": true, "viz": true}},
-				}))
+					{
+						Id:    "custom.hideFrom",
+						Value: map[string]interface{}{"legend": true, "tooltip": true, "viz": true},
+					},
+				}),
+			)
 	}
 	return builder
 }
@@ -54,6 +62,14 @@ func namedOrId(metric, kind, by string) string {
 	sel := func(op string) string {
 		return fmt.Sprintf(`%s{%s,%s%s"",silo_name=~"$silo_name"}`, metric, hostMatcher, name, op)
 	}
-	return fmt.Sprintf(`(max by (%s, %s) (%s) or label_replace(max by (%s) (%s), "%s", "$1", "%s", "(.*)"))`,
-		by, name, sel("!="), by, sel("="), name, id)
+	return fmt.Sprintf(
+		`(max by (%s, %s) (%s) or label_replace(max by (%s) (%s), "%s", "$1", "%s", "(.*)"))`,
+		by,
+		name,
+		sel("!="),
+		by,
+		sel("="),
+		name,
+		id,
+	)
 }

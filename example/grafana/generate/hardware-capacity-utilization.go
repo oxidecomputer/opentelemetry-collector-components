@@ -21,7 +21,11 @@ const (
 )
 
 func HardwareCapacityUtilization() *dashboard.DashboardBuilder {
-	builder := capacityDashboard("Hardware capacity utilization", "hardware-capacity-utilization", sledMetric).
+	builder := capacityDashboard(
+		"Hardware capacity utilization",
+		"hardware-capacity-utilization",
+		sledMetric,
+	).
 		WithVariable(multiVariable("sled_serial", sledMetric)).
 		WithVariable(multiVariable("sled_provision_policy", sledMetric)).
 		WithVariable(multiVariable("sled_cpu_family", sledMetric)).
@@ -48,7 +52,11 @@ func HardwareCapacityUtilization() *dashboard.DashboardBuilder {
 			WithPanel(utilizationTimeseries(id+2, "Sled utilization over time", withPolicyNote(utilization), sledLegend))
 	}
 
-	reserved := poolsBySled("distributed_volume_reserved") + " + " + poolsBySled("local_disk_reserved")
+	reserved := poolsBySled(
+		"distributed_volume_reserved",
+	) + " + " + poolsBySled(
+		"local_disk_reserved",
+	)
 	allocatable := poolsBySled("total_size") + " - " + poolsBySled("control_plane_buffer")
 	poolUtilization := ratio(
 		poolQuery("distributed_volume_reserved")+" + "+poolQuery("local_disk_reserved"),
@@ -63,13 +71,26 @@ func HardwareCapacityUtilization() *dashboard.DashboardBuilder {
 			{"Local", poolsBySled("local_disk_reserved")},
 			{"Utilization", ratio(reserved, allocatable)},
 		}).Title("Sled utilization (summed over pools)")).
-		WithPanel(topBarGauge(12, "Top pools by utilization",
+		WithPanel(topBarGauge(
+			12,
+			"Top pools by utilization",
 			fmt.Sprintf("sort_desc(%s)", withPolicyNote(fmt.Sprintf("topk(12, %s)", poolUtilization))),
-			poolLegend, "percentunit")).
+			poolLegend,
+			"percentunit",
+		)).
 		WithPanel(utilizationTimeseries(13, "Sled utilization over time", withPolicyNote(ratio(reserved, allocatable)), sledLegend)).
-		WithPanel(utilizationTimeseries(14, "Top pools by utilization over time",
-			withPolicyNote(fmt.Sprintf("(%s) and on (pool_id) topk(10, max_over_time((%s)[$__range:] @ end()))", poolUtilization, poolUtilization)),
-			poolLegend))
+		WithPanel(utilizationTimeseries(
+			14,
+			"Top pools by utilization over time",
+			withPolicyNote(
+				fmt.Sprintf(
+					"(%s) and on (pool_id) topk(10, max_over_time((%s)[$__range:] @ end()))",
+					poolUtilization,
+					poolUtilization,
+				),
+			),
+			poolLegend,
+		))
 }
 
 func sledQuery(metric string) string {
@@ -77,7 +98,12 @@ func sledQuery(metric string) string {
 }
 
 func poolQuery(metric string) string {
-	return fmt.Sprintf("max by (%s, pool_id) (zpool_utilization:%s{%s})", sledBy, metric, sledMatchers)
+	return fmt.Sprintf(
+		"max by (%s, pool_id) (zpool_utilization:%s{%s})",
+		sledBy,
+		metric,
+		sledMatchers,
+	)
 }
 
 func poolsBySled(metric string) string {
@@ -89,20 +115,50 @@ func siloQuotaTotal(metric string) string {
 }
 
 func provisionableTotal(metric string) string {
-	return fmt.Sprintf("sum(max by (sled_id) (sled_utilization:%s{%s%s}))", metric, hostMatcher, provisionable)
+	return fmt.Sprintf(
+		"sum(max by (sled_id) (sled_utilization:%s{%s%s}))",
+		metric,
+		hostMatcher,
+		provisionable,
+	)
 }
 
 func withPolicyNote(expr string) string {
-	noted := fmt.Sprintf(`label_replace(%s, "policy_note", " (non-provisionable)", "sled_provision_policy", "non_provisionable")`, expr)
+	noted := fmt.Sprintf(
+		`label_replace(%s, "policy_note", " (non-provisionable)", "sled_provision_policy", "non_provisionable")`,
+		expr,
+	)
 	return fmt.Sprintf(`label_replace(%s, "pool", "$1", "pool_id", "(.{8}).*")`, noted)
 }
 
 func sledTable(id uint32, unit string, columns []column) *table.PanelBuilder {
 	labeled := []column{}
 	for _, c := range columns {
-		labeled = append(labeled, column{c.name, fmt.Sprintf(`label_join(%s, "sled", "", "sled_serial", "policy_note")`, withPolicyNote(c.expr))})
+		labeled = append(
+			labeled,
+			column{
+				c.name,
+				fmt.Sprintf(
+					`label_join(%s, "sled", "", "sled_serial", "policy_note")`,
+					withPolicyNote(c.expr),
+				),
+			},
+		)
 	}
-	return utilizationTable(id, "sled", "Sled", []string{"sled_id", "sled_serial", "sled_provision_policy", "sled_cpu_family", "policy_note"}, unit, labeled).
+	return utilizationTable(
+		id,
+		"sled",
+		"Sled",
+		[]string{
+			"sled_id",
+			"sled_serial",
+			"sled_provision_policy",
+			"sled_cpu_family",
+			"policy_note",
+		},
+		unit,
+		labeled,
+	).
 		Title("Sled utilization")
 }
 
@@ -135,10 +191,13 @@ func quotaStat(id uint32, title, hardware, quota, unit, quotaUnit string) *stat.
 			{Id: "unit", Value: "percentunit"},
 			{Id: "decimals", Value: 1},
 			{Id: "color", Value: map[string]interface{}{"mode": "thresholds"}},
-			{Id: "thresholds", Value: map[string]interface{}{"mode": "absolute", "steps": []interface{}{
-				map[string]interface{}{"color": "green", "value": 0},
-				map[string]interface{}{"color": "orange", "value": 1},
-			}}},
+			{
+				Id: "thresholds",
+				Value: map[string]interface{}{"mode": "absolute", "steps": []interface{}{
+					map[string]interface{}{"color": "green", "value": 0},
+					map[string]interface{}{"color": "orange", "value": 1},
+				}},
+			},
 		}).
 		ColorMode("value").
 		GraphMode("none").

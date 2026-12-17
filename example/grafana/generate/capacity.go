@@ -17,7 +17,10 @@ import (
 
 const hostMatcher = `oxide_host="$oxide_host"`
 
-var promDatasource = common.DataSourceRef{Type: cog.ToPtr("prometheus"), Uid: cog.ToPtr("${datasource}")}
+var promDatasource = common.DataSourceRef{
+	Type: cog.ToPtr("prometheus"),
+	Uid:  cog.ToPtr("${datasource}"),
+}
 
 type column struct {
 	name, expr string
@@ -40,7 +43,8 @@ func capacityDashboard(title, uid, hostMetric string) *dashboard.DashboardBuilde
 		WithVariable(dashboard.NewDatasourceVariableBuilder("datasource").
 			Name("datasource").
 			Type("prometheus").
-			Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr("Prometheus")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr("prometheus")}})).
+			Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr("Prometheus")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr("prometheus")}}),
+		).
 		WithVariable(dashboard.NewQueryVariableBuilder("oxide_host").
 			Name("oxide_host").
 			Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": hostQuery}}).
@@ -90,7 +94,13 @@ func refId(i int) string {
 	return string(rune('A' + i))
 }
 
-func utilizationTable(id uint32, key, keyName string, hidden []string, unit string, columns []column) *table.PanelBuilder {
+func utilizationTable(
+	id uint32,
+	key, keyName string,
+	hidden []string,
+	unit string,
+	columns []column,
+) *table.PanelBuilder {
 	names := []string{}
 	targets := []cog.Builder[variants.Dataquery]{}
 	index := map[string]interface{}{key: 0}
@@ -119,7 +129,14 @@ func utilizationTable(id uint32, key, keyName string, hidden []string, unit stri
 		Span(24).
 		Transformations([]dashboard.DataTransformerConfig{
 			{Id: "merge", Options: map[string]interface{}{}},
-			{Id: "organize", Options: map[string]interface{}{"excludeByName": excluded, "indexByName": index, "renameByName": rename}},
+			{
+				Id: "organize",
+				Options: map[string]interface{}{
+					"excludeByName": excluded,
+					"indexByName":   index,
+					"renameByName":  rename,
+				},
+			},
 		}).
 		WithOverride(dashboard.MatcherConfig{Id: "byRegexp", Options: strings.Join(quoted, "|")}, []dashboard.DynamicConfigValue{
 			{Id: "unit", Value: unit},

@@ -27,10 +27,11 @@ func ResourceUtilization() *dashboard.DashboardBuilder {
 				"1h",
 				"2h",
 				"1d"})).
-		Variables([]cog.Builder[dashboard.VariableModel]{dashboard.NewDatasourceVariableBuilder("datasource").
-			Name("datasource").
-			Type("prometheus").
-			Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("Prometheus")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("prometheus")}}),
+		Variables([]cog.Builder[dashboard.VariableModel]{
+			dashboard.NewDatasourceVariableBuilder("datasource").
+				Name("datasource").
+				Type("prometheus").
+				Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("Prometheus")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("prometheus")}}),
 			dashboard.NewQueryVariableBuilder("oxide_host").
 				Name("oxide_host").
 				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(oxide_host)"}}).
@@ -65,7 +66,8 @@ func ResourceUtilization() *dashboard.DashboardBuilder {
 				Refresh(1).
 				IncludeAll(true).
 				AllValue(".*").
-				Definition("label_values(virtual_machine:check_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\"},instance_id)")}).
+				Definition("label_values(virtual_machine:check_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\"},instance_id)"),
+		}).
 		Annotations([]cog.Builder[dashboard.AnnotationQuery]{dashboard.NewAnnotationQueryBuilder().
 			Name("Annotations & Alerts").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("grafana"), Uid: cog.ToPtr[string]("-- Grafana --")}).
@@ -112,7 +114,12 @@ type resourceMetric struct {
 	name, title, unit string
 }
 
-func withSiloAndInstance(row *dashboard.RowBuilder, id uint32, m resourceMetric, instanceLabel string) *dashboard.RowBuilder {
+func withSiloAndInstance(
+	row *dashboard.RowBuilder,
+	id uint32,
+	m resourceMetric,
+	instanceLabel string,
+) *dashboard.RowBuilder {
 	expr := func(by string) string {
 		return fmt.Sprintf(`
 			sum by (%s) (
@@ -147,8 +154,8 @@ func cpuPanel(id uint32, title, by, legend string) *timeseries.PanelBuilder {
 	`, by)).
 		Thresholds(dashboard.NewThresholdsConfigBuilder().
 			Mode("absolute").
-			Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"},
-				dashboard.Threshold{Value: cog.ToPtr[float64](0.8), Color: "red"}}))
+			Steps([]dashboard.Threshold{{Color: "green"},
+				{Value: cog.ToPtr[float64](0.8), Color: "red"}}))
 }
 
 func resourcePanel(id uint32, title, unit, legend, expr string) *timeseries.PanelBuilder {

@@ -16,6 +16,7 @@ generate-examples:
 
 lint:
 	go tool golangci-lint run
+	go -C example/grafana tool -modfile=../../go.mod golangci-lint run --config ../../.golangci.yml ./...
 
 fmt:
 	go tool golangci-lint fmt

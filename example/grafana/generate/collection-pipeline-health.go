@@ -27,10 +27,11 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 				"1h",
 				"2h",
 				"1d"})).
-		Variables([]cog.Builder[dashboard.VariableModel]{dashboard.NewDatasourceVariableBuilder("datasource").
-			Name("datasource").
-			Type("prometheus").
-			Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("Prometheus")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("prometheus")}}),
+		Variables([]cog.Builder[dashboard.VariableModel]{
+			dashboard.NewDatasourceVariableBuilder("datasource").
+				Name("datasource").
+				Type("prometheus").
+				Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("Prometheus")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("prometheus")}}),
 			dashboard.NewQueryVariableBuilder("receiver").
 				Name("receiver").
 				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(receiver)"}}).
@@ -48,7 +49,8 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 				Multi(true).
 				Refresh(1).
 				IncludeAll(true).
-				Definition("label_values(oxide_host)")}).
+				Definition("label_values(oxide_host)"),
+		}).
 		Annotations([]cog.Builder[dashboard.AnnotationQuery]{dashboard.NewAnnotationQueryBuilder().
 			Name("Annotations & Alerts").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("grafana"), Uid: cog.ToPtr[string]("-- Grafana --")}).
@@ -78,7 +80,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Max(1).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
+				Steps([]dashboard.Threshold{{Color: "green"}})).
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -423,7 +425,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
 			RepeatDirection("h").
-			Transformations([]dashboard.DataTransformerConfig{dashboard.DataTransformerConfig{Id: "organize", Options: map[string]interface{}{"excludeByName": map[string]interface{}{"Time": true}, "includeByName": map[string]interface{}{}, "indexByName": map[string]interface{}{"Value": 2, "producer_id": 0, "producer_port": 1}, "renameByName": map[string]interface{}{"Value": "samples/s"}}}}).
+			Transformations([]dashboard.DataTransformerConfig{{Id: "organize", Options: map[string]interface{}{"excludeByName": map[string]interface{}{"Time": true}, "includeByName": map[string]interface{}{}, "indexByName": map[string]interface{}{"Value": 2, "producer_id": 0, "producer_port": 1}, "renameByName": map[string]interface{}{"Value": "samples/s"}}}}).
 			ColorScheme(dashboard.NewFieldColorBuilder().
 				Mode("thresholds")).
 			SortBy([]cog.Builder[common.TableSortByFieldState]{common.NewTableSortByFieldStateBuilder().
@@ -481,7 +483,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Height(8).
 			Span(24).
 			RepeatDirection("h").
-			Transformations([]dashboard.DataTransformerConfig{dashboard.DataTransformerConfig{Id: "organize", Options: map[string]interface{}{"renameByName": map[string]interface{}{}, "excludeByName": map[string]interface{}{"Time": true}, "includeByName": map[string]interface{}{}, "indexByName": map[string]interface{}{}}}}).
+			Transformations([]dashboard.DataTransformerConfig{{Id: "organize", Options: map[string]interface{}{"renameByName": map[string]interface{}{}, "excludeByName": map[string]interface{}{"Time": true}, "includeByName": map[string]interface{}{}, "indexByName": map[string]interface{}{}}}}).
 			ColorScheme(dashboard.NewFieldColorBuilder().
 				Mode("thresholds")).
 			Footer(common.NewTableFooterOptionsBuilder().
@@ -508,7 +510,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Unit("suffix: cores").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Value: cog.ToPtr[float64](0), Color: "green"}})).
+				Steps([]dashboard.Threshold{{Value: cog.ToPtr[float64](0), Color: "green"}})).
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -531,7 +533,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Unit("bytes").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Value: cog.ToPtr[float64](0), Color: "green"}})).
+				Steps([]dashboard.Threshold{{Value: cog.ToPtr[float64](0), Color: "green"}})).
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -554,7 +556,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Unit("bytes").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Value: cog.ToPtr[float64](0), Color: "green"}})).
+				Steps([]dashboard.Threshold{{Value: cog.ToPtr[float64](0), Color: "green"}})).
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -577,7 +579,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Unit("Bps").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Value: cog.ToPtr[float64](0), Color: "green"}})).
+				Steps([]dashboard.Threshold{{Value: cog.ToPtr[float64](0), Color: "green"}})).
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
