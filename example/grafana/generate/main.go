@@ -18,6 +18,7 @@ func main() {
 		"audit-logs":                    AuditLogs(),
 		"collection-pipeline-health":    CollectionPipelineHealth(),
 		"hardware-capacity-utilization": HardwareCapacityUtilization(),
+		"hardware-sensors":              HardwareSensors(),
 		"http-metrics":                  HttpMetrics(),
 		"internal-resource-utilization": InternalResourceUtilization(),
 		"network-capacity-utilization":  NetworkCapacityUtilization(),
