@@ -49,7 +49,6 @@ func normalizeHost(raw string) string {
 func newOxideScraper(
 	cfg *Config,
 	settings component.TelemetrySettings,
-	client *oxide.Client,
 ) *oxideScraper {
 	maxWindowSize := cfg.MaxWindowSize
 	if maxWindowSize == 0 {
@@ -57,11 +56,9 @@ func newOxideScraper(
 	}
 
 	return &oxideScraper{
-		client:        client,
 		settings:      settings,
 		cfg:           cfg,
 		logger:        settings.Logger,
-		host:          normalizeHost(client.Host()),
 		maxWindowSize: maxWindowSize,
 	}
 }
@@ -99,7 +96,14 @@ func (s *oxideScraper) ensureSchemas(ctx context.Context) error {
 	return nil
 }
 
-func (s *oxideScraper) Start(ctx context.Context, _ component.Host) error {
+func (s *oxideScraper) Start(ctx context.Context, host component.Host) error {
+	client, err := s.cfg.NewClient(ctx, host, s.settings)
+	if err != nil {
+		return fmt.Errorf("creating Oxide client: %w", err)
+	}
+	s.client = client
+	s.host = normalizeHost(client.Host())
+
 	regexps := []*regexp.Regexp{}
 	for _, pattern := range s.cfg.MetricPatterns {
 		regexp, err := regexp.Compile(pattern)
@@ -114,7 +118,6 @@ func (s *oxideScraper) Start(ctx context.Context, _ component.Host) error {
 		"github.com/oxidecomputer/opentelemetry-collector-components/receiver/oxidemetricsreceiver",
 	)
 
-	var err error
 	s.apiRequestDuration, err = meter.Float64Gauge(
 		"oxide_receiver.api_request.duration",
 		metric.WithDescription("Duration of API requests to the Oxide API"),

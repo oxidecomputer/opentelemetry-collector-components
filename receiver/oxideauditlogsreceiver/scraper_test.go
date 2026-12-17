@@ -11,6 +11,7 @@ import (
 
 	"github.com/oxidecomputer/oxide.go/oxide"
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/component/componenttest"
 	"go.opentelemetry.io/collector/pdata/pcommon"
 	"go.opentelemetry.io/collector/pdata/plog"
@@ -206,6 +207,13 @@ func (m *mockAuditLogClient) Host() string {
 	return m.host
 }
 
+// staticClient returns a newClientFunc that always returns client.
+func staticClient(client auditLogClient) newClientFunc {
+	return func(context.Context, component.Host) (auditLogClient, error) {
+		return client, nil
+	}
+}
+
 func TestScrape(t *testing.T) {
 	t1 := time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC)
 
@@ -223,7 +231,7 @@ func TestScrape(t *testing.T) {
 	s := newAuditLogScraper(
 		&Config{InitialLookback: time.Hour},
 		componenttest.NewNopTelemetrySettings(),
-		client,
+		staticClient(client),
 	)
 	require.NoError(t, s.Start(context.Background(), nil))
 
@@ -264,7 +272,7 @@ func TestScrapePartialResults(t *testing.T) {
 	s := newAuditLogScraper(
 		&Config{InitialLookback: time.Hour},
 		componenttest.NewNopTelemetrySettings(),
-		client,
+		staticClient(client),
 	)
 	require.NoError(t, s.Start(context.Background(), nil))
 	s.cursor = cursor{TimeCompleted: &t2}
@@ -309,7 +317,7 @@ func TestCursorPersistence(t *testing.T) {
 	}
 
 	// First scraper: cursor file doesn't exist yet, should fall back to InitialLookback.
-	s := newAuditLogScraper(cfg, componenttest.NewNopTelemetrySettings(), client)
+	s := newAuditLogScraper(cfg, componenttest.NewNopTelemetrySettings(), staticClient(client))
 	require.NoError(t, s.Start(context.Background(), nil))
 	require.Empty(t, s.cursor.ID)
 	require.WithinDuration(t, time.Now().Add(-time.Hour), *s.cursor.TimeCompleted, 5*time.Second)
@@ -326,7 +334,7 @@ func TestCursorPersistence(t *testing.T) {
 	require.Equal(t, t2, *saved.TimeCompleted)
 
 	// Second scraper: verify it loads cursor from file instead of using InitialLookback.
-	s2 := newAuditLogScraper(cfg, componenttest.NewNopTelemetrySettings(), client)
+	s2 := newAuditLogScraper(cfg, componenttest.NewNopTelemetrySettings(), staticClient(client))
 	require.NoError(t, s2.Start(context.Background(), nil))
 	require.Equal(t, "id-2", s2.cursor.ID)
 	require.Equal(t, t2, *s2.cursor.TimeCompleted)
@@ -341,7 +349,7 @@ func TestFutureCursorClamped(t *testing.T) {
 
 	cfg := &Config{InitialLookback: 24 * time.Hour, CursorPath: cursorPath}
 	client := &mockAuditLogClient{host: "https://example.oxide.computer"}
-	s := newAuditLogScraper(cfg, componenttest.NewNopTelemetrySettings(), client)
+	s := newAuditLogScraper(cfg, componenttest.NewNopTelemetrySettings(), staticClient(client))
 	require.NoError(t, s.Start(context.Background(), nil))
 
 	require.Empty(t, s.cursor.ID)

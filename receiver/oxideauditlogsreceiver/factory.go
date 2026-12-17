@@ -4,12 +4,13 @@ import (
 	"context"
 	"time"
 
-	"github.com/oxidecomputer/oxide.go/oxide"
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/consumer"
 	"go.opentelemetry.io/collector/receiver"
 	"go.opentelemetry.io/collector/scraper"
 	"go.opentelemetry.io/collector/scraper/scraperhelper"
+
+	"github.com/oxidecomputer/opentelemetry-collector-components/internal/oxideclient"
 )
 
 // NewFactory creates a new factory for the oxide audit logs receiver.
@@ -24,26 +25,10 @@ func NewFactory() receiver.Factory {
 func createDefaultConfig() component.Config {
 	return &Config{
 		ControllerConfig: scraperhelper.NewDefaultControllerConfig(),
+		Config:           oxideclient.NewDefaultConfig(),
 		InitialLookback:  time.Hour,
 		PageSize:         500,
 	}
-}
-
-func makeOxideClientOptions(cfg *Config) []oxide.ClientOption {
-	var opts []oxide.ClientOption
-
-	if cfg.Host != "" {
-		opts = append(opts, oxide.WithHost(cfg.Host))
-	}
-	if cfg.Token != "" {
-		opts = append(opts, oxide.WithToken(string(cfg.Token)))
-	}
-
-	if cfg.InsecureSkipVerify {
-		opts = append(opts, oxide.WithInsecureSkipVerify())
-	}
-
-	return opts
 }
 
 func makeLogsReceiver(
@@ -54,12 +39,10 @@ func makeLogsReceiver(
 ) (receiver.Logs, error) {
 	rCfg := baseCfg.(*Config)
 
-	client, err := oxide.NewClient(makeOxideClientOptions(rCfg)...)
-	if err != nil {
-		return nil, err
+	newClient := func(ctx context.Context, host component.Host) (auditLogClient, error) {
+		return rCfg.NewClient(ctx, host, settings.TelemetrySettings)
 	}
-
-	s := newAuditLogScraper(rCfg, settings.TelemetrySettings, client)
+	s := newAuditLogScraper(rCfg, settings.TelemetrySettings, newClient)
 
 	scraperFactory := scraper.NewFactory(
 		component.MustNewType("oxideauditlogs"),
