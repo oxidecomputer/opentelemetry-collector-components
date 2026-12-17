@@ -57,12 +57,22 @@ func watts(matcher string) string {
 }
 
 func HardwareSensors() *dashboard.DashboardBuilder {
-	chassis := hostMatcher + ", description=~" + oneOf(append(append([]string{}, chassisInputDescriptions...), fanDescriptions...))
+	chassis := hostMatcher + ", description=~" + oneOf(
+		append(append([]string{}, chassisInputDescriptions...), fanDescriptions...),
+	)
 	explorer := hostMatcher + `, chassis_kind=~"$chassis_kind", slot=~"$slot"`
 
-	psuInput := power("input_voltage", "input_current", hostMatcher+`, chassis_kind="power"`, deviceIdentity)
+	psuInput := power(
+		"input_voltage",
+		"input_current",
+		hostMatcher+`, chassis_kind="power"`,
+		deviceIdentity,
+	)
 	rackInput := fmt.Sprintf("sum(%s)", psuInput)
-	errorRate := fmt.Sprintf(`max by (oxide_host, chassis_kind, slot, sensor, sensor_kind, error) (rate(hardware_component:sensor_error_count_total{%s, error!="not_present"}[$__rate_interval]))`, hostMatcher)
+	errorRate := fmt.Sprintf(
+		`max by (oxide_host, chassis_kind, slot, sensor, sensor_kind, error) (rate(hardware_component:sensor_error_count_total{%s, error!="not_present"}[$__rate_interval]))`,
+		hostMatcher,
+	)
 	tempMetric := "hardware_component:temperature"
 
 	return hardwareDashboard("Hardware sensors", "hardware-sensors", tempMetric).
@@ -77,11 +87,14 @@ func HardwareSensors() *dashboard.DashboardBuilder {
 			{fmt.Sprintf("sum(%s)", watts(chassis+`, chassis_kind="sled"`)), "Sleds"},
 			{fmt.Sprintf("sum(%s)", watts(chassis+`, chassis_kind="switch"`)), "Switches"},
 		})).
-		WithPanel(hardwareTimeseries(23, "Power by chassis", "watt", 24, []series{
-			{fmt.Sprintf("sum by (chassis_kind, slot) (%s)", watts(chassis)), "{{chassis_kind}} {{slot}}"},
+		WithPanel(hardwareTimeseries(23, "Power by chassis", "watt", []series{
+			{
+				fmt.Sprintf("sum by (chassis_kind, slot) (%s)", watts(chassis)),
+				"{{chassis_kind}} {{slot}}",
+			},
 		})).
-		WithPanel(hardwareTimeseries(41, "CPU Tctl by sled", "none", 24, []series{{fmt.Sprintf("max by (slot) (hardware_component:amd_cpu_tctl{%s})", hostMatcher), "sled {{slot}}"}})).
-		WithPanel(hardwareTimeseries(62, "Sensor errors", "cps", 24, []series{{fmt.Sprintf("sum by (chassis_kind, sensor_kind, error) (%s)", errorRate), "{{chassis_kind}} {{sensor_kind}} {{error}}"}}).
+		WithPanel(hardwareTimeseries(41, "CPU Tctl by sled", "none", []series{{fmt.Sprintf("max by (slot) (hardware_component:amd_cpu_tctl{%s})", hostMatcher), "sled {{slot}}"}})).
+		WithPanel(hardwareTimeseries(62, "Sensor errors", "cps", []series{{fmt.Sprintf("sum by (chassis_kind, sensor_kind, error) (%s)", errorRate), "{{chassis_kind}} {{sensor_kind}} {{error}}"}}).
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("table").
 				Placement("right").
@@ -90,12 +103,15 @@ func HardwareSensors() *dashboard.DashboardBuilder {
 				SortDesc(true).
 				Calcs([]string{"mean", "max"}))).
 		WithPanel(valueTable(71, "Sensor readings", []string{"chassis_kind", "slot", "component_kind", "description", "sensor", "metric"}, "none", []column{
-			{"Value", fmt.Sprintf(`max by (metric, chassis_kind, slot, component_kind, description, sensor) (label_replace({__name__=~"hardware_component:(%s)", %s}, "metric", "$1", "__name__", "hardware_component:(.*)"))`, sensorMetrics, explorer)},
+			{
+				"Value",
+				fmt.Sprintf(`max by (metric, chassis_kind, slot, component_kind, description, sensor) (label_replace({__name__=~"hardware_component:(%s)", %s}, "metric", "$1", "__name__", "hardware_component:(.*)"))`, sensorMetrics, explorer),
+			},
 		}))
 }
 
 func stackedTimeseries(id uint32, title string, targets []series) *timeseries.PanelBuilder {
-	return hardwareTimeseries(id, title, "watt", 24, targets).
+	return hardwareTimeseries(id, title, "watt", targets).
 		Min(0).
 		ColorScheme(dashboard.NewFieldColorBuilder().Mode("palette-classic")).
 		Stacking(common.NewStackingConfigBuilder().Mode(common.StackingModeNormal)).
@@ -122,7 +138,8 @@ func hardwareDashboard(title, uid, hostMetric string) *dashboard.DashboardBuilde
 		WithVariable(dashboard.NewDatasourceVariableBuilder("datasource").
 			Name("datasource").
 			Type("prometheus").
-			Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr("Prometheus")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr("prometheus")}})).
+			Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr("Prometheus")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr("prometheus")}}),
+		).
 		WithVariable(dashboard.NewQueryVariableBuilder("oxide_host").
 			Name("oxide_host").
 			Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": hostQuery}}).
@@ -164,7 +181,7 @@ func singleStat(id uint32, title, expr, unit string) *stat.PanelBuilder {
 			Calcs([]string{"lastNotNull"}))
 }
 
-func hardwareTimeseries(id uint32, title, unit string, span uint32, targets []series) *timeseries.PanelBuilder {
+func hardwareTimeseries(id uint32, title, unit string, targets []series) *timeseries.PanelBuilder {
 	queries := []cog.Builder[variants.Dataquery]{}
 	for i, s := range targets {
 		queries = append(queries, promTarget(s.expr, refId(i)).Range().LegendFormat(s.legend))
@@ -175,7 +192,7 @@ func hardwareTimeseries(id uint32, title, unit string, span uint32, targets []se
 		Title(title).
 		Datasource(promDatasource).
 		Height(8).
-		Span(span).
+		Span(24).
 		Unit(unit).
 		ColorScheme(dashboard.NewFieldColorBuilder().
 			Mode("palette-classic-by-name")).
@@ -192,7 +209,13 @@ func hardwareTimeseries(id uint32, title, unit string, span uint32, targets []se
 			Sort("desc"))
 }
 
-func valueTable(id uint32, title string, labels []string, unit string, columns []column) *table.PanelBuilder {
+func valueTable(
+	id uint32,
+	title string,
+	labels []string,
+	unit string,
+	columns []column,
+) *table.PanelBuilder {
 	targets := []cog.Builder[variants.Dataquery]{}
 	index := map[string]interface{}{}
 	rename := map[string]interface{}{}
@@ -221,7 +244,14 @@ func valueTable(id uint32, title string, labels []string, unit string, columns [
 		Span(24).
 		Transformations([]dashboard.DataTransformerConfig{
 			{Id: "merge", Options: map[string]interface{}{}},
-			{Id: "organize", Options: map[string]interface{}{"excludeByName": map[string]interface{}{"Time": true}, "indexByName": index, "renameByName": rename}},
+			{
+				Id: "organize",
+				Options: map[string]interface{}{
+					"excludeByName": map[string]interface{}{"Time": true},
+					"indexByName":   index,
+					"renameByName":  rename,
+				},
+			},
 		}).
 		WithOverride(dashboard.MatcherConfig{Id: "byRegexp", Options: "^(" + strings.Join(names, "|") + ")$"}, []dashboard.DynamicConfigValue{
 			{Id: "unit", Value: unit},

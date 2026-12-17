@@ -34,7 +34,11 @@ func main() {
 		if err != nil {
 			log.Fatalf("encoding %s: %v", name, err)
 		}
-		if err := os.WriteFile(filepath.Join(out, name+".json"), append(raw, '\n'), 0o644); err != nil {
+		if err := os.WriteFile(
+			filepath.Join(out, name+".json"),
+			append(raw, '\n'),
+			0o644,
+		); err != nil {
 			log.Fatalf("writing %s: %v", name, err)
 		}
 	}

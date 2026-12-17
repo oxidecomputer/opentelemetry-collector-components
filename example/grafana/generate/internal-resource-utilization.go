@@ -26,14 +26,15 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 				"1h",
 				"2h",
 				"1d"})).
-		Variables([]cog.Builder[dashboard.VariableModel]{dashboard.NewQueryVariableBuilder("oxide_host").
-			Name("oxide_host").
-			Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(oxide_host)"}}).
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
-			Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("")}}).
-			Refresh(2).
-			Sort(1).
-			Definition("label_values(oxide_host)"),
+		Variables([]cog.Builder[dashboard.VariableModel]{
+			dashboard.NewQueryVariableBuilder("oxide_host").
+				Name("oxide_host").
+				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(oxide_host)"}}).
+				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("prometheus")}).
+				Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("")}}).
+				Refresh(2).
+				Sort(1).
+				Definition("label_values(oxide_host)"),
 			dashboard.NewQueryVariableBuilder("sled_serial").
 				Name("sled_serial").
 				Label("Sled").
@@ -45,7 +46,8 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 				Sort(1).
 				IncludeAll(true).
 				AllValue(".*").
-				Definition("label_values(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\"}, sled_serial)")}).
+				Definition("label_values(sled_cpu:cpu_nsec_total{oxide_host=\"$oxide_host\"}, sled_serial)"),
+		}).
 		WithRow(dashboard.NewRowBuilder("Sled utilization").
 			Title("Sled utilization").
 			Id(5)).
@@ -79,7 +81,7 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Max(1).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
+				Steps([]dashboard.Threshold{{Color: "green"}})).
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -118,7 +120,7 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Max(1).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
+				Steps([]dashboard.Threshold{{Color: "green"}})).
 			Legend(common.NewVizLegendOptionsBuilder().
 				DisplayMode("list").
 				Placement("bottom").
@@ -153,7 +155,7 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Unit("suffix: cores").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
+				Steps([]dashboard.Threshold{{Color: "green"}})).
 			ColorScheme(dashboard.NewFieldColorBuilder().
 				Mode("palette-classic-by-name")).
 			Legend(common.NewVizLegendOptionsBuilder().
@@ -190,7 +192,7 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Unit("suffix: cores").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
+				Steps([]dashboard.Threshold{{Color: "green"}})).
 			ColorScheme(dashboard.NewFieldColorBuilder().
 				Mode("palette-classic-by-name")).
 			Legend(common.NewVizLegendOptionsBuilder().
@@ -239,7 +241,7 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Min(0).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
+				Steps([]dashboard.Threshold{{Color: "green"}})).
 			ColorScheme(dashboard.NewFieldColorBuilder().
 				Mode("palette-classic-by-name")).
 			Legend(common.NewVizLegendOptionsBuilder().
@@ -305,7 +307,7 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Min(0).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
+				Steps([]dashboard.Threshold{{Color: "green"}})).
 			ColorScheme(dashboard.NewFieldColorBuilder().
 				Mode("palette-classic-by-name")).
 			Legend(common.NewVizLegendOptionsBuilder().
@@ -348,7 +350,7 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Max(1).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
+				Steps([]dashboard.Threshold{{Color: "green"}})).
 			ColorScheme(dashboard.NewFieldColorBuilder().
 				Mode("continuous-GrYlRd")).
 			DisplayMode("basic").
@@ -394,7 +396,7 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Max(1).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
+				Steps([]dashboard.Threshold{{Color: "green"}})).
 			ColorScheme(dashboard.NewFieldColorBuilder().
 				Mode("continuous-GrYlRd")).
 			DisplayMode("basic").
@@ -438,7 +440,7 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Unit("bytes").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
+				Steps([]dashboard.Threshold{{Color: "green"}})).
 			ColorScheme(dashboard.NewFieldColorBuilder().
 				Mode("continuous-GrYlRd")).
 			DisplayMode("basic").
@@ -481,7 +483,7 @@ func InternalResourceUtilization() *dashboard.DashboardBuilder {
 			Unit("bytes").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
+				Steps([]dashboard.Threshold{{Color: "green"}})).
 			ColorScheme(dashboard.NewFieldColorBuilder().
 				Mode("continuous-GrYlRd")).
 			DisplayMode("basic").

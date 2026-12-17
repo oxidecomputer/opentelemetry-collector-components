@@ -15,6 +15,12 @@ linters:
       options:
         max-len:
           length: 100
+  exclusions:
+    rules:
+      - path: ^example/grafana/
+        linters:
+          - staticcheck
+        text: "SA1019: github.com/grafana/grafana-foundation-sdk"
 
 formatters:
   enable:

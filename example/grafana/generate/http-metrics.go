@@ -28,10 +28,11 @@ func HttpMetrics() *dashboard.DashboardBuilder {
 				"1h",
 				"2h",
 				"1d"})).
-		Variables([]cog.Builder[dashboard.VariableModel]{dashboard.NewDatasourceVariableBuilder("datasource").
-			Name("datasource").
-			Type("prometheus").
-			Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("Prometheus")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("prometheus")}}),
+		Variables([]cog.Builder[dashboard.VariableModel]{
+			dashboard.NewDatasourceVariableBuilder("datasource").
+				Name("datasource").
+				Type("prometheus").
+				Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("Prometheus")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("prometheus")}}),
 			dashboard.NewQueryVariableBuilder("oxide_host").
 				Name("oxide_host").
 				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(oxide_host)"}}).
@@ -74,7 +75,8 @@ func HttpMetrics() *dashboard.DashboardBuilder {
 				Sort(3).
 				IncludeAll(true).
 				AllValue(".*").
-				Definition("label_values(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\"}, status_code)")}).
+				Definition("label_values(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\"}, status_code)"),
+		}).
 		Annotations([]cog.Builder[dashboard.AnnotationQuery]{dashboard.NewAnnotationQueryBuilder().
 			Name("Annotations & Alerts").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("grafana"), Uid: cog.ToPtr[string]("-- Grafana --")}).
@@ -140,7 +142,7 @@ func httpTimeseries(id uint32, title, unit, expr string) *timeseries.PanelBuilde
 		Unit(unit).
 		Thresholds(dashboard.NewThresholdsConfigBuilder().
 			Mode("absolute").
-			Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
+			Steps([]dashboard.Threshold{{Color: "green"}})).
 		Legend(common.NewVizLegendOptionsBuilder().
 			DisplayMode("list").
 			Placement("bottom").
@@ -167,7 +169,7 @@ func httpHeatmap(id uint32, expr string) *heatmap.PanelBuilder {
 		RepeatDirection("h").
 		Thresholds(dashboard.NewThresholdsConfigBuilder().
 			Mode("absolute").
-			Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
+			Steps([]dashboard.Threshold{{Color: "green"}})).
 		ColorScheme(dashboard.NewFieldColorBuilder().
 			Mode("scheme")).
 		Color(heatmap.NewHeatmapColorOptionsBuilder().

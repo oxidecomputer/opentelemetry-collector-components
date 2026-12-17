@@ -26,10 +26,11 @@ func AuditLogs() *dashboard.DashboardBuilder {
 				"1h",
 				"2h",
 				"1d"})).
-		Variables([]cog.Builder[dashboard.VariableModel]{dashboard.NewDatasourceVariableBuilder("datasource").
-			Name("datasource").
-			Type("loki").
-			Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("Loki")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("loki")}}),
+		Variables([]cog.Builder[dashboard.VariableModel]{
+			dashboard.NewDatasourceVariableBuilder("datasource").
+				Name("datasource").
+				Type("loki").
+				Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("Loki")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("loki")}}),
 			dashboard.NewQueryVariableBuilder("oxide_host").
 				Name("oxide_host").
 				Label("Host").
@@ -59,7 +60,8 @@ func AuditLogs() *dashboard.DashboardBuilder {
 				Refresh(2).
 				Sort(1).
 				IncludeAll(true).
-				AllValue(".*")}).
+				AllValue(".*"),
+		}).
 		Annotations([]cog.Builder[dashboard.AnnotationQuery]{dashboard.NewAnnotationQueryBuilder().
 			Name("Annotations & Alerts").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("grafana"), Uid: cog.ToPtr[string]("-- Grafana --")}).
@@ -70,14 +72,16 @@ func AuditLogs() *dashboard.DashboardBuilder {
 		Preload(false).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(4).
-			Targets([]cog.Builder[variants.Dataquery]{loki.NewDataqueryBuilder().
-				Expr(`sum(rate({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} | json [$__auto]))`).
-				LegendFormat("total").
-				EditorMode("code").
-				Instant(false).
-				RefId("A").
-				QueryType("range").
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")})}).
+			Targets([]cog.Builder[variants.Dataquery]{
+				loki.NewDataqueryBuilder().
+					Expr(`sum(rate({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} | json [$__auto]))`).
+					LegendFormat("total").
+					EditorMode("code").
+					Instant(false).
+					RefId("A").
+					QueryType("range").
+					Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}),
+			}).
 			Title("Log volume").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
@@ -88,7 +92,7 @@ func AuditLogs() *dashboard.DashboardBuilder {
 			Min(0).
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
-				Steps([]dashboard.Threshold{dashboard.Threshold{Color: "green"}})).
+				Steps([]dashboard.Threshold{{Color: "green"}})).
 			ColorScheme(dashboard.NewFieldColorBuilder().
 				Mode("fixed").
 				FixedColor("green")).
@@ -104,12 +108,14 @@ func AuditLogs() *dashboard.DashboardBuilder {
 			ShowPoints("never")).
 		WithPanel(logs.NewPanelBuilder().
 			Id(1).
-			Targets([]cog.Builder[variants.Dataquery]{loki.NewDataqueryBuilder().
-				Expr(`{service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} | json`).
-				EditorMode("code").
-				RefId("A").
-				QueryType("range").
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")})}).
+			Targets([]cog.Builder[variants.Dataquery]{
+				loki.NewDataqueryBuilder().
+					Expr(`{service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} | json`).
+					EditorMode("code").
+					RefId("A").
+					QueryType("range").
+					Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}),
+			}).
 			Title("Audit logs").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
@@ -126,14 +132,16 @@ func AuditLogs() *dashboard.DashboardBuilder {
 			DedupStrategy("none")).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(2).
-			Targets([]cog.Builder[variants.Dataquery]{loki.NewDataqueryBuilder().
-				Expr(`sum by (operation_id) (rate({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} | json [$__auto]))`).
-				LegendFormat("{{operation_id}}").
-				EditorMode("code").
-				Instant(false).
-				RefId("A").
-				QueryType("range").
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")})}).
+			Targets([]cog.Builder[variants.Dataquery]{
+				loki.NewDataqueryBuilder().
+					Expr(`sum by (operation_id) (rate({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} | json [$__auto]))`).
+					LegendFormat("{{operation_id}}").
+					EditorMode("code").
+					Instant(false).
+					RefId("A").
+					QueryType("range").
+					Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}),
+			}).
 			Title("Log volume by operation").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
@@ -149,14 +157,16 @@ func AuditLogs() *dashboard.DashboardBuilder {
 				Sort("none"))).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(3).
-			Targets([]cog.Builder[variants.Dataquery]{loki.NewDataqueryBuilder().
-				Expr(`sum by (actor_silo_user_id) (rate({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} [$__auto]))`).
-				LegendFormat("{{actor_silo_user_id}}").
-				EditorMode("code").
-				Instant(false).
-				RefId("A").
-				QueryType("range").
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")})}).
+			Targets([]cog.Builder[variants.Dataquery]{
+				loki.NewDataqueryBuilder().
+					Expr(`sum by (actor_silo_user_id) (rate({service_name="oxide", oxide_host="$oxide_host", operation_id=~"$operation_id", actor_silo_user_id=~"$actor_silo_user_id"} [$__auto]))`).
+					LegendFormat("{{actor_silo_user_id}}").
+					EditorMode("code").
+					Instant(false).
+					RefId("A").
+					QueryType("range").
+					Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}),
+			}).
 			Title("Log volume by user").
 			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("loki"), Uid: cog.ToPtr[string]("${datasource}")}).
 			Height(8).
