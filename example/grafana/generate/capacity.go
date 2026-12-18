@@ -17,11 +17,6 @@ import (
 
 const hostMatcher = `oxide_host="$oxide_host"`
 
-var promDatasource = common.DataSourceRef{
-	Type: cog.ToPtr("prometheus"),
-	Uid:  cog.ToPtr("${datasource}"),
-}
-
 type column struct {
 	name, expr string
 }
@@ -40,27 +35,14 @@ func capacityDashboard(title, uid, hostMetric string) *dashboard.DashboardBuilde
 			KeepTime(true)).
 		Editable().
 		Tooltip(1).
-		WithVariable(dashboard.NewDatasourceVariableBuilder("datasource").
-			Name("datasource").
-			Type("prometheus").
-			Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr("Prometheus")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr("prometheus")}}),
-		).
+		WithVariable(datasourceVariable("prometheus", "Prometheus")).
 		WithVariable(dashboard.NewQueryVariableBuilder("oxide_host").
 			Name("oxide_host").
 			Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": hostQuery}}).
 			Datasource(promDatasource).
-			Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr("")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr("")}}).
 			Refresh(2).
 			Sort(1).
-			Definition(hostQuery)).
-		Annotation(dashboard.NewAnnotationQueryBuilder().
-			Name("Annotations & Alerts").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr("grafana"), Uid: cog.ToPtr("-- Grafana --")}).
-			Hide(true).
-			IconColor("rgba(0, 211, 255, 1)").
-			Type("dashboard").
-			BuiltIn(1)).
-		Preload(false)
+			Definition(hostQuery))
 }
 
 func multiVariable(label, metric string) *dashboard.QueryVariableBuilder {

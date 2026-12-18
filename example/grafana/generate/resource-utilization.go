@@ -16,66 +16,46 @@ func ResourceUtilization() *dashboard.DashboardBuilder {
 		Uid("resource-utilization").
 		Title("Resource utilization").
 		Editable().
-		Timepicker(dashboard.NewTimePickerBuilder().
-			RefreshIntervals([]string{"5s",
-				"10s",
-				"30s",
-				"1m",
-				"5m",
-				"15m",
-				"30m",
-				"1h",
-				"2h",
-				"1d"})).
 		Variables([]cog.Builder[dashboard.VariableModel]{
-			dashboard.NewDatasourceVariableBuilder("datasource").
-				Name("datasource").
-				Type("prometheus").
-				Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("Prometheus")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("prometheus")}}),
+			datasourceVariable("prometheus", "Prometheus"),
 			dashboard.NewQueryVariableBuilder("oxide_host").
 				Name("oxide_host").
 				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(oxide_host)"}}).
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
-				Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("")}}).
+				Datasource(promDatasource).
 				Refresh(2).
 				Sort(1).
 				Definition("label_values(oxide_host)"),
 			dashboard.NewQueryVariableBuilder("silo_name").
 				Name("silo_name").
-				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(virtual_machine:check_total,silo_name)", "refId": "PrometheusVariableQueryEditor-VariableQuery"}}).
+				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(virtual_machine:check_total{oxide_host=\"$oxide_host\"},silo_name)"}}).
+				Datasource(promDatasource).
 				Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("All")}, Value: dashboard.StringOrArrayOfString{ArrayOfString: []string{"$__all"}}}).
 				Multi(true).
-				Refresh(1).
+				Refresh(2).
 				IncludeAll(true).
 				AllValue(".*").
-				Definition("label_values(virtual_machine:check_total,silo_name)"),
+				Definition("label_values(virtual_machine:check_total{oxide_host=\"$oxide_host\"},silo_name)"),
 			dashboard.NewQueryVariableBuilder("project_name").
 				Name("project_name").
-				Query(dashboard.StringOrMap{Map: map[string]interface{}{"query": "label_values(virtual_machine:check_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\"},project_name)", "refId": "PrometheusVariableQueryEditor-VariableQuery", "qryType": 1}}).
+				Query(dashboard.StringOrMap{Map: map[string]interface{}{"query": "label_values(virtual_machine:check_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\"},project_name)", "qryType": 1}}).
+				Datasource(promDatasource).
 				Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("All")}, Value: dashboard.StringOrArrayOfString{ArrayOfString: []string{"$__all"}}}).
 				Multi(true).
-				Refresh(1).
+				Refresh(2).
 				IncludeAll(true).
 				AllValue(".*").
 				Definition("label_values(virtual_machine:check_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\"},project_name)"),
 			dashboard.NewQueryVariableBuilder("instance_id").
 				Name("instance_id").
-				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(virtual_machine:check_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\"},instance_id)", "refId": "PrometheusVariableQueryEditor-VariableQuery"}}).
+				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(virtual_machine:check_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\"},instance_id)"}}).
+				Datasource(promDatasource).
 				Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{ArrayOfString: []string{"All"}}, Value: dashboard.StringOrArrayOfString{ArrayOfString: []string{"$__all"}}}).
 				Multi(true).
-				Refresh(1).
+				Refresh(2).
 				IncludeAll(true).
 				AllValue(".*").
 				Definition("label_values(virtual_machine:check_total{oxide_host=\"$oxide_host\", silo_name=~\"$silo_name\", project_name=~\"$project_name\"},instance_id)"),
 		}).
-		Annotations([]cog.Builder[dashboard.AnnotationQuery]{dashboard.NewAnnotationQueryBuilder().
-			Name("Annotations & Alerts").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("grafana"), Uid: cog.ToPtr[string]("-- Grafana --")}).
-			Hide(true).
-			IconColor("rgba(0, 211, 255, 1)").
-			Type("dashboard").
-			BuiltIn(1)}).
-		Preload(false).
 		WithRow(dashboard.NewRowBuilder("CPU").
 			Title("CPU").
 			Id(1)).
@@ -162,19 +142,15 @@ func resourcePanel(id uint32, title, unit, legend, expr string) *timeseries.Pane
 	return timeseries.NewPanelBuilder().
 		Id(id).
 		Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			EditorMode("code").
 			Expr(expr).
-			LegendFormat(legend).
-			RefId("A")}).
+			LegendFormat(legend)}).
 		Title(title).
-		Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+		Datasource(promDatasource).
 		Height(8).
-		RepeatDirection("h").
 		Unit(unit).
 		Legend(common.NewVizLegendOptionsBuilder().
-			DisplayMode("list").
-			Placement("bottom").
 			ShowLegend(true)).
 		Tooltip(common.NewVizTooltipOptionsBuilder().
 			Mode("multi").

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 
+	"github.com/grafana/grafana-foundation-sdk/go/common"
 	"github.com/grafana/grafana-foundation-sdk/go/dashboard"
 	"github.com/grafana/grafana-foundation-sdk/go/table"
 )
@@ -62,5 +63,6 @@ func switchTableTable(id uint32, columns []column) *table.PanelBuilder {
 		"none",
 		labeled,
 	).
-		Title("Switch table utilization")
+		Title("Switch table utilization").
+		Footer(common.NewTableFooterOptionsBuilder().Show(false))
 }

@@ -20,10 +20,10 @@ func main() {
 		"hardware-capacity-utilization": HardwareCapacityUtilization(),
 		"hardware-sensors":              HardwareSensors(),
 		"http-metrics":                  HttpMetrics(),
-		"internal-resource-utilization": InternalResourceUtilization(),
 		"network-capacity-utilization":  NetworkCapacityUtilization(),
 		"quota-capacity-utilization":    QuotaCapacityUtilization(),
 		"resource-utilization":          ResourceUtilization(),
+		"sled-resource-utilization":     SledResourceUtilization(),
 	}
 	for name, builder := range all {
 		dash, err := builder.Build()

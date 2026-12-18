@@ -17,35 +17,19 @@ func HttpMetrics() *dashboard.DashboardBuilder {
 		Uid("http-metrics").
 		Title("HTTP metrics").
 		Editable().
-		Timepicker(dashboard.NewTimePickerBuilder().
-			RefreshIntervals([]string{"5s",
-				"10s",
-				"30s",
-				"1m",
-				"5m",
-				"15m",
-				"30m",
-				"1h",
-				"2h",
-				"1d"})).
 		Variables([]cog.Builder[dashboard.VariableModel]{
-			dashboard.NewDatasourceVariableBuilder("datasource").
-				Name("datasource").
-				Type("prometheus").
-				Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("Prometheus")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("prometheus")}}),
+			datasourceVariable("prometheus", "Prometheus"),
 			dashboard.NewQueryVariableBuilder("oxide_host").
 				Name("oxide_host").
 				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(oxide_host)"}}).
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
-				Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("")}}).
+				Datasource(promDatasource).
 				Refresh(2).
 				Sort(1).
 				Definition("label_values(oxide_host)"),
 			dashboard.NewQueryVariableBuilder("id").
 				Name("id").
-				Label("Instance").
 				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\"}, id)"}}).
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				Current(dashboard.VariableOption{Selected: cog.ToPtr[bool](true), Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("All")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("$__all")}}).
 				Multi(true).
 				Refresh(2).
@@ -56,7 +40,7 @@ func HttpMetrics() *dashboard.DashboardBuilder {
 			dashboard.NewQueryVariableBuilder("operation_id").
 				Name("operation_id").
 				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\"}, operation_id)"}}).
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				Current(dashboard.VariableOption{Selected: cog.ToPtr[bool](true), Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("All")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("$__all")}}).
 				Multi(true).
 				Refresh(2).
@@ -66,9 +50,8 @@ func HttpMetrics() *dashboard.DashboardBuilder {
 				Definition("label_values(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\"}, operation_id)"),
 			dashboard.NewQueryVariableBuilder("status_code").
 				Name("status_code").
-				Label("Status Code").
 				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\"}, status_code)"}}).
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				Current(dashboard.VariableOption{Selected: cog.ToPtr[bool](true), Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("All")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("$__all")}}).
 				Multi(true).
 				Refresh(2).
@@ -76,15 +59,7 @@ func HttpMetrics() *dashboard.DashboardBuilder {
 				IncludeAll(true).
 				AllValue(".*").
 				Definition("label_values(http_service:request_latency_histogram_count{oxide_host=\"$oxide_host\"}, status_code)"),
-		}).
-		Annotations([]cog.Builder[dashboard.AnnotationQuery]{dashboard.NewAnnotationQueryBuilder().
-			Name("Annotations & Alerts").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("grafana"), Uid: cog.ToPtr[string]("-- Grafana --")}).
-			Hide(true).
-			IconColor("rgba(0, 211, 255, 1)").
-			Type("dashboard").
-			BuiltIn(1)}).
-		Preload(false)
+		})
 	for i, service := range []string{"nexus-external", "nexus-internal", "management-gateway-service", "sled-agent"} {
 		id := uint32(4 * i)
 		builder = builder.
@@ -110,7 +85,7 @@ func HttpMetrics() *dashboard.DashboardBuilder {
 				  0.9,
 				  sum by (le, operation_id) (
 				    rate(
-				      http_service:request_latency_histogram_bucket{id=~"$id",name="%s",operation_id=~"$operation_id",oxide_host="$oxide_host",status_code=~"$status_code"}[$__rate_interval]
+				      http_service:request_latency_histogram_bucket{id=~"$id",name="%s",operation_id=~"$operation_id",oxide_host="$oxide_host",status_code=~"$status_code",status_code!~"5.."}[$__rate_interval]
 				    )
 				  )
 				)
@@ -130,22 +105,18 @@ func httpTimeseries(id uint32, title, unit, expr string) *timeseries.PanelBuilde
 	return timeseries.NewPanelBuilder().
 		Id(id).
 		Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			EditorMode("code").
 			Expr(expr).
-			LegendFormat("{{operation_id}}").
-			RefId("A")}).
+			LegendFormat("{{operation_id}}")}).
 		Title(title).
-		Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+		Datasource(promDatasource).
 		Height(8).
-		RepeatDirection("h").
 		Unit(unit).
 		Thresholds(dashboard.NewThresholdsConfigBuilder().
 			Mode("absolute").
 			Steps([]dashboard.Threshold{{Color: "green"}})).
 		Legend(common.NewVizLegendOptionsBuilder().
-			DisplayMode("list").
-			Placement("bottom").
 			ShowLegend(true)).
 		Tooltip(common.NewVizTooltipOptionsBuilder().
 			Mode("multi").
@@ -157,16 +128,14 @@ func httpHeatmap(id uint32, expr string) *heatmap.PanelBuilder {
 	return heatmap.NewPanelBuilder().
 		Id(id).
 		Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			EditorMode("code").
 			Expr(expr).
 			Format("heatmap").
-			LegendFormat("{{le}}").
-			RefId("A")}).
+			LegendFormat("{{le}}")}).
 		Title("Latency heatmap").
-		Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+		Datasource(promDatasource).
 		Height(8).
-		RepeatDirection("h").
 		Thresholds(dashboard.NewThresholdsConfigBuilder().
 			Mode("absolute").
 			Steps([]dashboard.Threshold{{Color: "green"}})).
