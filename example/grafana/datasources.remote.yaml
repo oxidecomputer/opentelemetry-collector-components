@@ -1,0 +1,21 @@
+apiVersion: 1
+datasources:
+- name: Prometheus
+  type: prometheus
+  uid: prometheus
+  url: $PROMETHEUS_URL
+  isDefault: true
+  jsonData:
+    timeInterval: "60s"
+    timeout: 60
+    httpHeaderName1: Authorization
+  secureJsonData:
+    httpHeaderValue1: $DATASOURCE_AUTHORIZATION
+- name: Loki
+  type: loki
+  uid: loki
+  url: $LOKI_URL
+  jsonData:
+    httpHeaderName1: Authorization
+  secureJsonData:
+    httpHeaderValue1: $DATASOURCE_AUTHORIZATION

@@ -1,0 +1,19 @@
+# A read-only grafana, meant to be used for dashboard development with the
+# `grafana-dashboards` skill and pointed at a shared prometheus and loki.
+
+services:
+  grafana:
+    image: grafana/grafana:13.3
+    environment:
+    - GF_AUTH_ANONYMOUS_ENABLED=true
+    - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+    - GF_PLUGINS_PREINSTALL_AUTO_UPDATE=false
+    - PROMETHEUS_URL=${PROMETHEUS_URL:?}
+    - LOKI_URL=${LOKI_URL:-}
+    - DATASOURCE_AUTHORIZATION=${DATASOURCE_AUTHORIZATION:-}
+    ports:
+    - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+    - ./grafana/datasources.remote.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+    - ./grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro
+    - ./grafana/dashboards:/etc/grafana/dashboards:ro
