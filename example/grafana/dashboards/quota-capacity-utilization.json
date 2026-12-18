@@ -1107,10 +1107,6 @@
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "current": {
-          "text": "",
-          "value": ""
-        },
         "multi": false,
         "allowCustomValue": true,
         "refresh": 2,
@@ -1154,23 +1150,7 @@
       }
     ]
   },
-  "annotations": {
-    "list": [
-      {
-        "name": "Annotations \u0026 Alerts",
-        "datasource": {
-          "type": "grafana",
-          "uid": "-- Grafana --"
-        },
-        "enable": true,
-        "hide": true,
-        "iconColor": "rgba(0, 211, 255, 1)",
-        "type": "dashboard",
-        "builtIn": 1,
-        "placement": "inControlsMenu"
-      }
-    ]
-  },
+  "annotations": {},
   "links": [
     {
       "title": "Capacity",
@@ -1186,6 +1166,5 @@
       "includeVars": true,
       "keepTime": true
     }
-  ],
-  "preload": false
+  ]
 }

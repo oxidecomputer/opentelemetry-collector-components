@@ -16,26 +16,12 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 		Uid("collection-pipeline-health").
 		Title("Collection pipeline health").
 		Editable().
-		Timepicker(dashboard.NewTimePickerBuilder().
-			RefreshIntervals([]string{"5s",
-				"10s",
-				"30s",
-				"1m",
-				"5m",
-				"15m",
-				"30m",
-				"1h",
-				"2h",
-				"1d"})).
 		Variables([]cog.Builder[dashboard.VariableModel]{
-			dashboard.NewDatasourceVariableBuilder("datasource").
-				Name("datasource").
-				Type("prometheus").
-				Current(dashboard.VariableOption{Text: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("Prometheus")}, Value: dashboard.StringOrArrayOfString{String: cog.ToPtr[string]("prometheus")}}),
+			datasourceVariable("prometheus", "Prometheus"),
 			dashboard.NewQueryVariableBuilder("receiver").
 				Name("receiver").
 				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(receiver)"}}).
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				Current(dashboard.VariableOption{Selected: cog.ToPtr[bool](true), Text: dashboard.StringOrArrayOfString{ArrayOfString: []string{"All"}}, Value: dashboard.StringOrArrayOfString{ArrayOfString: []string{"$__all"}}}).
 				Multi(true).
 				Refresh(1).
@@ -44,37 +30,27 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			dashboard.NewQueryVariableBuilder("oxide_host").
 				Name("oxide_host").
 				Query(dashboard.StringOrMap{Map: map[string]interface{}{"qryType": 1, "query": "label_values(oxide_host)"}}).
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				Current(dashboard.VariableOption{Selected: cog.ToPtr[bool](true), Text: dashboard.StringOrArrayOfString{ArrayOfString: []string{"All"}}, Value: dashboard.StringOrArrayOfString{ArrayOfString: []string{"$__all"}}}).
 				Multi(true).
 				Refresh(1).
 				IncludeAll(true).
 				Definition("label_values(oxide_host)"),
 		}).
-		Annotations([]cog.Builder[dashboard.AnnotationQuery]{dashboard.NewAnnotationQueryBuilder().
-			Name("Annotations & Alerts").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("grafana"), Uid: cog.ToPtr[string]("-- Grafana --")}).
-			Hide(true).
-			IconColor("rgba(0, 211, 255, 1)").
-			Type("dashboard").
-			BuiltIn(1)}).
-		Preload(false).
 		WithRow(dashboard.NewRowBuilder("Prometheus scrape health").
 			Title("Prometheus scrape health").
 			Id(23)).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(24).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				EditorMode("code").
 				Expr(`up`).
-				LegendFormat("{{job}} {{instance}}").
-				RefId("A")}).
+				LegendFormat("{{job}} {{instance}}")}).
 			Title("Scrape up by target").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
 			Span(24).
-			RepeatDirection("h").
 			Unit("none").
 			Min(0).
 			Max(1).
@@ -82,8 +58,6 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 				Mode("absolute").
 				Steps([]dashboard.Threshold{{Color: "green"}})).
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
@@ -98,23 +72,18 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(4).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				EditorMode("code").
 				Expr(`
 					sum by (receiver) (
 					  rate(otelcol_receiver_accepted_metric_points_total{receiver=~"$receiver"}[$__rate_interval])
 					)
-				`).
-				LegendFormat("__auto").
-				RefId("A")}).
+				`)}).
 			Title("Accepted metric points").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Unit("count:points/s").
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("single").
@@ -122,42 +91,34 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(1).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				EditorMode("code").
 				Expr(`
 					sum by (receiver) (
 					  rate(otelcol_scraper_errored_metric_points_total{receiver=~"$receiver"}[$__rate_interval])
 					)
-				`).
-				LegendFormat("__auto").
-				RefId("A")}).
+				`)}).
 			Title("Query and parse failures").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Unit("count:points/s").
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("single").
 				Sort("none"))).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(2).
-			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				EditorMode("code").
-				Expr(`sum by (oxide_host) (oxide_receiver_scrape_duration_seconds{oxide_host=~"$oxide_host"})`).
-				LegendFormat("__auto").
-				RefId("A")}).
+			Targets([]cog.Builder[variants.Dataquery]{
+				prometheus.NewDataqueryBuilder().
+					EditorMode("code").
+					Expr(`sum by (oxide_host) (oxide_receiver_scrape_duration_seconds{oxide_host=~"$oxide_host"})`),
+			}).
 			Title("Scrape duration").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Unit("s").
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("single").
@@ -171,16 +132,12 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 					  increase(oxide_receiver_scrape_window_truncate_duration_seconds_total[$__rate_interval])
 					)
 				`).
-				LegendFormat("{{oxide_host}}").
-				RefId("A")}).
+				LegendFormat("{{oxide_host}}")}).
 			Title("Window truncation").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Unit("s").
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("single").
@@ -190,62 +147,53 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 			Id(11)).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(5).
-			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
-				EditorMode("code").
-				Expr(`sum by (receiver) (rate(otelcol_scraper_scraped_log_records_total{receiver=~"$receiver"}[$__rate_interval]))`).
-				LegendFormat("__auto").
-				RefId("A")}).
+			Targets([]cog.Builder[variants.Dataquery]{
+				prometheus.NewDataqueryBuilder().
+					Datasource(promDatasource).
+					EditorMode("code").
+					Expr(`sum by (receiver) (rate(otelcol_scraper_scraped_log_records_total{receiver=~"$receiver"}[$__rate_interval]))`),
+			}).
 			Title("Scraped log records").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
 			Span(8).
-			RepeatDirection("h").
 			Unit("count:records/s").
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("single").
 				Sort("none"))).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(6).
-			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
-				EditorMode("code").
-				Expr(`sum by (receiver) (rate(otelcol_scraper_errored_log_records_total{receiver=~"$receiver"}[$__rate_interval]))`).
-				LegendFormat("__auto").
-				RefId("A")}).
+			Targets([]cog.Builder[variants.Dataquery]{
+				prometheus.NewDataqueryBuilder().
+					Datasource(promDatasource).
+					EditorMode("code").
+					Expr(`sum by (receiver) (rate(otelcol_scraper_errored_log_records_total{receiver=~"$receiver"}[$__rate_interval]))`),
+			}).
 			Title("Errored log records").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
 			Span(8).
-			RepeatDirection("h").
 			Unit("count:records/s").
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("single").
 				Sort("none"))).
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(7).
-			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				EditorMode("code").
-				Expr(`sum by (oxide_host) (oxide_audit_logs_receiver_scrape_duration_seconds{oxide_host=~"$oxide_host"})`).
-				LegendFormat("__auto").
-				RefId("A")}).
+			Targets([]cog.Builder[variants.Dataquery]{
+				prometheus.NewDataqueryBuilder().
+					EditorMode("code").
+					Expr(`sum by (oxide_host) (oxide_audit_logs_receiver_scrape_duration_seconds{oxide_host=~"$oxide_host"})`),
+			}).
 			Title("Scrape duration").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
 			Span(8).
-			RepeatDirection("h").
 			Unit("s").
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("single").
@@ -256,23 +204,19 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(14).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				EditorMode("code").
 				Expr(`
 					sum by (oxide_host, target_name) (
 					  rate(kstat_sampler:samples_dropped_total{oxide_host=~"$oxide_host"}[$__rate_interval])
 					)
 				`).
-				LegendFormat("{{oxide_host}} {{target_name}}").
-				RefId("A")}).
+				LegendFormat("{{oxide_host}} {{target_name}}")}).
 			Title("Dropped samples by target").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Unit("count:samples/s").
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
@@ -281,23 +225,19 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(15).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				EditorMode("code").
 				Expr(`
 					sum by (oxide_host, reason) (
 					  rate(oximeter_collector:failed_collections_total{oxide_host=~"$oxide_host"}[$__rate_interval])
 					)
 				`).
-				LegendFormat("{{oxide_host}} {{reason}}").
-				RefId("A")}).
+				LegendFormat("{{oxide_host}} {{reason}}")}).
 			Title("Failed collections by reason").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Unit("count:collections/s").
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
@@ -306,7 +246,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(17).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				EditorMode("code").
 				Expr(`
 					histogram_quantile(
@@ -318,15 +258,11 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 					  )
 					)
 				`).
-				LegendFormat("p95").
-				RefId("A")}).
+				LegendFormat("p95")}).
 			Title("Database queue depth p95").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
@@ -335,7 +271,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 		WithPanel(heatmap.NewPanelBuilder().
 			Id(18).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				EditorMode("code").
 				Expr(`
 					sum by (le) (
@@ -345,12 +281,10 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 					)
 				`).
 				Format("heatmap").
-				LegendFormat("{{le}}").
-				RefId("A")}).
+				LegendFormat("{{le}}")}).
 			Title("Database queue depth distribution").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Color(heatmap.NewHeatmapColorOptionsBuilder().
 				Mode("scheme").
 				Scheme("Spectral").
@@ -379,7 +313,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(19).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				EditorMode("code").
 				Expr(`
 					sum by (collector_sink) (
@@ -388,16 +322,12 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 					  )
 					)
 				`).
-				LegendFormat("{{collector_sink}}").
-				RefId("A")}).
+				LegendFormat("{{collector_sink}}")}).
 			Title("Database samples dropped").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Unit("count:samples/s").
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
@@ -406,7 +336,7 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 		WithPanel(table.NewPanelBuilder().
 			Id(20).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				EditorMode("code").
 				Exemplar(false).
 				Expr(`
@@ -418,13 +348,10 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 					)
 				`).
 				Format("table").
-				Instant().
-				LegendFormat("__auto").
-				RefId("A")}).
+				Instant()}).
 			Title("Top producers by samples collected").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Transformations([]dashboard.DataTransformerConfig{{Id: "organize", Options: map[string]interface{}{"excludeByName": map[string]interface{}{"Time": true}, "includeByName": map[string]interface{}{}, "indexByName": map[string]interface{}{"Value": 2, "producer_id": 0, "producer_port": 1}, "renameByName": map[string]interface{}{"Value": "samples/s"}}}}).
 			ColorScheme(dashboard.NewFieldColorBuilder().
 				Mode("thresholds")).
@@ -440,24 +367,20 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(22).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				EditorMode("code").
 				Expr(`
 					sum by (oxide_host, hostname) (
 					  rate(kstat_sampler:expired_targets_total{oxide_host=~"$oxide_host"}[$__rate_interval])
 					)
 				`).
-				LegendFormat("{{oxide_host}} {{hostname}}").
-				RefId("A")}).
+				LegendFormat("{{oxide_host}} {{hostname}}")}).
 			Title("Expired sampler targets").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Unit("count:targets/s").
 			Min(0).
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
@@ -476,13 +399,11 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 				Expr(`topk(20, count by (__name__, oxide_host) ({__name__=~".+",oxide_host=~"$oxide_host"}))`).
 				Format("table").
 				Instant().
-				LegendFormat("{{__name__}} {{oxide_host}}").
-				RefId("A")}).
+				LegendFormat("{{__name__}} {{oxide_host}}")}).
 			Title("Top metrics cardinality").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
 			Span(24).
-			RepeatDirection("h").
 			Transformations([]dashboard.DataTransformerConfig{{Id: "organize", Options: map[string]interface{}{"renameByName": map[string]interface{}{}, "excludeByName": map[string]interface{}{"Time": true}, "includeByName": map[string]interface{}{}, "indexByName": map[string]interface{}{}}}}).
 			ColorScheme(dashboard.NewFieldColorBuilder().
 				Mode("thresholds")).
@@ -498,22 +419,18 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(26).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				EditorMode("code").
 				Expr(`sum by (instance) (rate(otelcol_process_cpu_seconds_total[$__rate_interval]))`).
-				LegendFormat("{{instance}}").
-				RefId("A")}).
+				LegendFormat("{{instance}}")}).
 			Title("CPU use").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Unit("suffix: cores").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
 				Steps([]dashboard.Threshold{{Value: cog.ToPtr[float64](0), Color: "green"}})).
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
@@ -521,22 +438,18 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(27).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				EditorMode("code").
 				Expr(`max by (instance) (otelcol_process_memory_rss_bytes)`).
-				LegendFormat("{{instance}}").
-				RefId("A")}).
+				LegendFormat("{{instance}}")}).
 			Title("RSS").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Unit("bytes").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
 				Steps([]dashboard.Threshold{{Value: cog.ToPtr[float64](0), Color: "green"}})).
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
@@ -544,22 +457,18 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(28).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				EditorMode("code").
 				Expr(`max by (instance) (otelcol_process_runtime_heap_alloc_bytes)`).
-				LegendFormat("{{instance}}").
-				RefId("A")}).
+				LegendFormat("{{instance}}")}).
 			Title("Heap use").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Unit("bytes").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
 				Steps([]dashboard.Threshold{{Value: cog.ToPtr[float64](0), Color: "green"}})).
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
@@ -567,22 +476,18 @@ func CollectionPipelineHealth() *dashboard.DashboardBuilder {
 		WithPanel(timeseries.NewPanelBuilder().
 			Id(29).
 			Targets([]cog.Builder[variants.Dataquery]{prometheus.NewDataqueryBuilder().
-				Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+				Datasource(promDatasource).
 				EditorMode("code").
 				Expr(`sum by (instance) (rate(otelcol_process_runtime_total_alloc_bytes_total[$__rate_interval]))`).
-				LegendFormat("{{instance}}").
-				RefId("A")}).
+				LegendFormat("{{instance}}")}).
 			Title("Allocation rate").
-			Datasource(common.DataSourceRef{Type: cog.ToPtr[string]("prometheus"), Uid: cog.ToPtr[string]("${datasource}")}).
+			Datasource(promDatasource).
 			Height(8).
-			RepeatDirection("h").
 			Unit("Bps").
 			Thresholds(dashboard.NewThresholdsConfigBuilder().
 				Mode("absolute").
 				Steps([]dashboard.Threshold{{Value: cog.ToPtr[float64](0), Color: "green"}})).
 			Legend(common.NewVizLegendOptionsBuilder().
-				DisplayMode("list").
-				Placement("bottom").
 				ShowLegend(true)).
 			Tooltip(common.NewVizTooltipOptionsBuilder().
 				Mode("multi").
